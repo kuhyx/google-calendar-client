@@ -1,0 +1,110 @@
+import 'package:design_system/design_system.dart';
+import 'package:google_calendar_client/app/link_text.dart';
+import 'package:google_calendar_client/google/calendar_api.dart';
+import 'package:google_calendar_client/sync/calendar_repository.dart';
+import 'package:material_ui/material_ui.dart';
+
+int _tries = 0;
+
+/// Signs in to a Google account in the browser.
+Future<void> signIn(BuildContext context, CalendarRepository repository) async {
+  // One who closes the browser tries again; what the first try says then, some
+  // minutes later, is of no interest.
+  final number = ++_tries;
+  showToast(context, 'Go on in the browser.');
+  try {
+    await repository.signIn();
+  } on ApiException catch (error) {
+    if (context.mounted && number == _tries) showError(context, error.message);
+  }
+}
+
+/// What the user sees before the first sign-in.
+class WelcomePage extends StatefulWidget {
+  /// Signs in to [repository].
+  const new({required this.repository, required this.openLink, super.key});
+
+  /// Where the account goes.
+  final CalendarRepository repository;
+
+  /// Opens links.
+  final OpenLink openLink;
+
+  @override
+  State<WelcomePage> createState() => _WelcomePageState();
+}
+
+class _WelcomePageState extends State<WelcomePage> {
+  final _id = TextEditingController();
+  final _secret = TextEditingController();
+  late final bool _unregistered = widget.repository.signedIn.app.id.isEmpty;
+
+  @override
+  void dispose() {
+    _id.dispose();
+    _secret.dispose();
+    super.dispose();
+  }
+
+  Future<void> _signIn() async {
+    if (_unregistered) {
+      final app = (id: _id.text.trim(), secret: _secret.text.trim());
+      if (app.id.isEmpty || app.secret.isEmpty) {
+        showError(context, 'Both the client ID and the secret are needed.');
+        return;
+      }
+      widget.repository.signedIn.app = app;
+    }
+    await signIn(context, widget.repository);
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Column(
+          spacing: AppSpacing.md,
+          children: [
+            Icon(
+              Icons.calendar_month,
+              size: 72,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            Text(
+              'Your Google calendars',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const Text(
+              'See, add, change and remove events, also without a network. '
+              'They go straight between this device and Google.',
+              textAlign: TextAlign.center,
+            ),
+            if (_unregistered) ...[
+              LinkText(
+                'This build has no registration at Google yet. Make an OAuth '
+                'client of the type “Desktop app” at '
+                'https://console.cloud.google.com/apis/credentials and put it '
+                'here.',
+                openLink: widget.openLink,
+              ),
+              TextField(
+                controller: _id,
+                decoration: const InputDecoration(labelText: 'Client ID'),
+              ),
+              TextField(
+                controller: _secret,
+                decoration: const InputDecoration(labelText: 'Client secret'),
+              ),
+            ],
+            FilledButton(
+              onPressed: _signIn,
+              child: const Text('Sign in with Google'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

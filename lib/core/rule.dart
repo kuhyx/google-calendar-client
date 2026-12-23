@@ -46,6 +46,31 @@ class Rule {
   /// How often it happens in all, if that is limited.
   int? get count => int.tryParse(parts['COUNT'] ?? '');
 
+  /// It happens in every so many days, weeks, months or years.
+  int get interval => int.tryParse(parts['INTERVAL'] ?? '') ?? 1;
+
+  /// The same rule, but only every [number] days, weeks, months or years.
+  Rule every(int number) => _with({'INTERVAL': number == 1 ? null : '$number'});
+
+  /// The days of the week it happens on, as in [DateTime.weekday]; empty
+  /// unless it is a weekly one.
+  Set<int> get weekdays => {
+    if (parts['FREQ'] == 'WEEKLY')
+      for (final day in parts['BYDAY']?.split(',') ?? const <String>[])
+        _days.indexOf(day) + 1,
+  };
+
+  /// The same rule on these [weekdays].
+  Rule on(Set<int> weekdays) => _with({
+    'BYDAY': [
+      for (var day = 1; day <= 7; day++)
+        if (weekdays.contains(day)) _days[day - 1],
+    ].join(','),
+  });
+
+  /// Its unit of time in words, such as weeks.
+  String get units => '${_units[parts['FREQ']] ?? 'time'}s';
+
   /// The last day it can happen on, if there is one.
   DateTime? get until {
     final text = parts['UNTIL'];
@@ -120,7 +145,7 @@ class Rule {
   }
 
   bool _fits(DateTime day, DateTime start) {
-    final every = int.tryParse(parts['INTERVAL'] ?? '') ?? 1;
+    final every = interval;
     final months = (day.year - start.year) * 12 + day.month - start.month;
     final monday = addDays(start, 1 - start.weekday);
     final passed = switch (parts['FREQ']) {
@@ -149,7 +174,7 @@ class Rule {
   String describe() {
     final unit = _units[parts['FREQ']];
     if (unit == null) return 'Repeats';
-    final every = int.tryParse(parts['INTERVAL'] ?? '') ?? 1;
+    final every = interval;
     final days = parts['BYDAY'];
     final text = StringBuffer(
       days == _workdays && every == 1

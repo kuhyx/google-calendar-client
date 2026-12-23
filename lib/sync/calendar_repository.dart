@@ -45,6 +45,19 @@ class CalendarRepository extends ChangeNotifier {
   /// What does not work, by the name of what it is about.
   final problems = <String, String>{};
 
+  /// How many changes Google does not have yet.
+  int get changes => local.changes.length;
+
+  /// How many changes of [account] Google does not have yet.
+  int changesOf(Account account) =>
+      local.changes.where((change) => change.account == account.email).length;
+
+  /// What went wrong for good, such as a change Google refused.
+  List<String> get notices => local.notices;
+
+  /// When all of it was last read.
+  DateTime? get readAt => local.readAt;
+
   /// Whether [load] is done.
   bool loaded = false;
 

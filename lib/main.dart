@@ -1,16 +1,6 @@
+import 'package:google_calendar_client/app/calendar_app.dart';
+import 'package:google_calendar_client/app/device.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  runApp(const MainApp());
-}
-
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
-}
+void main() =>
+    runApp(CalendarApp(repository: deviceRepository(), openLink: openLink));

@@ -27,11 +27,7 @@ class Account {
 class Accounts {
   /// Signs in through [oauth], as [app] unless that is empty, and keeps the
   /// sign-ins in [secrets].
-  new({
-    required this.oauth,
-    required this.secrets,
-    this.app = (id: '', secret: ''),
-  });
+  new({required this.oauth, required this.secrets, required this.app});
 
   /// Google's sign-in.
   final OAuth oauth;

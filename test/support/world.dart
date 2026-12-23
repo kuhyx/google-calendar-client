@@ -59,19 +59,25 @@ class World {
   final cache = ShakyStore();
   final outbox = ShakyStore();
   late final oauth = FastOAuth(google);
+  OAuthClient app = (id: 'app', secret: 'shh');
   DateTime now = DateTime(2026, 12, 23, 12);
 
-  /// The app as it is after a start.
-  Future<CalendarRepository> start({bool signedIn = true}) async {
+  /// The app before it read what it kept.
+  CalendarRepository create({bool signedIn = true}) {
     if (signedIn) {
       secrets.text ??= '{"accounts": {"$me": "refresh-$me"}}';
     }
-    final repository = CalendarRepository(
-      signedIn: Accounts(oauth: oauth, secrets: secrets),
+    return CalendarRepository(
+      signedIn: Accounts(oauth: oauth, secrets: secrets, app: app),
       open: (_) async => true,
       local: LocalCopy(cache: cache, outbox: outbox),
       now: () => now,
     );
+  }
+
+  /// The app as it is after a start.
+  Future<CalendarRepository> start({bool signedIn = true}) async {
+    final repository = create(signedIn: signedIn);
     await repository.load();
     return repository;
   }

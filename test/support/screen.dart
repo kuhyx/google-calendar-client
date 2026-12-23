@@ -1,0 +1,91 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_calendar_client/app/calendar_app.dart';
+import 'package:google_calendar_client/app/look.dart';
+import 'package:google_calendar_client/sync/calendar_repository.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'world.dart';
+
+/// The app on a made-up device.
+class Screen {
+  /// Shows [world] to [tester].
+  new(this.tester, this.world);
+
+  final WidgetTester tester;
+  final World world;
+  final opened = <Uri>[];
+  bool linkWorks = true;
+  late CalendarRepository repository;
+
+  /// Starts the app, as wide as a phone unless told otherwise.
+  Future<void> start({double width = 400, bool signedIn = true}) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = Size(width, 800);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const SizedBox());
+    repository = world.create(signedIn: signedIn);
+    await tester.pumpWidget(
+      CalendarApp(
+        repository: repository,
+        openLink: (link) async {
+          opened.add(link);
+          return linkWorks;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  /// Taps [what]: a text, an icon's tooltip or a finder.
+  Future<void> tap(Object what) async {
+    await tester.tap(_find(what));
+    await tester.pumpAndSettle();
+  }
+
+  Finder _find(Object what) {
+    if (what is Finder) return what;
+    final text = find.text('$what');
+    return (tester.any(text) ? text : find.byTooltip('$what')).last;
+  }
+
+  /// Taps [what] after scrolling to it.
+  Future<void> reach(Object what) async {
+    await tester.ensureVisible(_find(what));
+    await tester.pumpAndSettle();
+    await tap(what);
+  }
+
+  /// The box of the event [title].
+  Finder box(String title) =>
+      find.byWidgetPredicate((w) => w is EventBox && w.event.title == title);
+
+  /// Types [text] into the field [label].
+  Future<void> type(String label, String text) async {
+    await tester.enterText(find.widgetWithText(TextField, label), text);
+    await tester.pump();
+  }
+
+  /// Chooses [item] in the dropdown [label].
+  Future<void> choose(String label, String item) async {
+    await reach(find.widgetWithText(InputDecorator, label));
+    await tap(item);
+  }
+
+  /// Presses [key].
+  Future<void> press(LogicalKeyboardKey key) async {
+    await tester.sendKeyEvent(key);
+    await tester.pumpAndSettle();
+  }
+
+  /// Uses the back button of the device.
+  Future<void> back() async {
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  }
+}
+
+/// How often [text] is there.
+Matcher shows([int count = 1]) =>
+    count == 0 ? findsNothing : findsNWidgets(count);
