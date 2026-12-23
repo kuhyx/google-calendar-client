@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_calendar_client/app/event_page.dart';
@@ -127,6 +128,31 @@ void main() {
     expect(find.byTooltip('Edit'), findsNothing);
     expect(find.byTooltip('Delete'), findsNothing);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('Undo can be read, ${brightness.name}', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      world.event('lunch', 23, 12);
+      final screen = Screen(tester, world);
+      await screen.start();
+      await screen.tap(screen.box('lunch'));
+      await screen.tap('Delete');
+      final words = tester.renderObject<RenderParagraph>(find.text('Undo'));
+      final bar = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(SnackBar),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final light = words.text.style!.color!.computeLuminance();
+      final behind = bar.color!.computeLuminance();
+      final (high, low) = light > behind ? (light, behind) : (behind, light);
+      expect((high + 0.05) / (low + 0.05), greaterThan(4.5));
+    });
+  }
 
   testWidgets('an event is deleted, and comes back with Undo', (tester) async {
     world.event('lunch', 23, 12);
