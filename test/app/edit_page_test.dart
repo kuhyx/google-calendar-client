@@ -191,6 +191,15 @@ void main() {
     ]);
   });
 
+  testWidgets('Ctrl+S saves before a field was touched', (tester) async {
+    world.event('lunch', 23, 12);
+    final screen = await open(tester, 'lunch');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await screen.press(LogicalKeyboardKey.keyS);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    expect(find.byType(EditPage), findsNothing);
+  });
+
   testWidgets('Escape closes the page, on a phone and in a window', (
     tester,
   ) async {

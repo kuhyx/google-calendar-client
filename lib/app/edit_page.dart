@@ -194,24 +194,27 @@ class _EditPageState extends State<EditPage> {
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
       },
-      child: Scaffold(
-        appBar: AppBar(
-          leading: CloseButton(onPressed: _close),
-          title: Text(widget.event == null ? 'New event' : 'Edit event'),
-          actions: [
-            FilledButton(onPressed: _save, child: const Text('Save')),
-            const SizedBox(width: AppSpacing.md),
-          ],
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            for (final field in _fields(context))
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: field,
-              ),
-          ],
+      child: FocusScope(
+        autofocus: true,
+        child: Scaffold(
+          appBar: AppBar(
+            leading: CloseButton(onPressed: _close),
+            title: Text(widget.event == null ? 'New event' : 'Edit event'),
+            actions: [
+              FilledButton(onPressed: _save, child: const Text('Save')),
+              const SizedBox(width: AppSpacing.md),
+            ],
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              for (final field in _fields(context))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: field,
+                ),
+            ],
+          ),
         ),
       ),
     ),

@@ -72,7 +72,11 @@ class ScheduleView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (newMonth) SectionHeader(DateFormat('MMMM y').format(day)),
+        if (newMonth)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: SectionHeader(DateFormat('MMMM y').format(day)),
+          ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
