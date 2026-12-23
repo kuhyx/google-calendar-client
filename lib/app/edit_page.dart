@@ -255,14 +255,15 @@ class _EditPageState extends State<EditPage> {
       controller: _place,
       decoration: const InputDecoration(labelText: 'Place'),
     ),
-    TextField(
-      controller: _guests,
-      keyboardType: TextInputType.emailAddress,
-      decoration: const InputDecoration(
-        labelText: 'Guests',
-        hintText: 'ann@example.com, bob@example.com',
+    if (!widget.repository.signedIn.alone)
+      TextField(
+        controller: _guests,
+        keyboardType: TextInputType.emailAddress,
+        decoration: const InputDecoration(
+          labelText: 'Guests',
+          hintText: 'ann@example.com, bob@example.com',
+        ),
       ),
-    ),
     TextField(
       controller: _text,
       minLines: 3,

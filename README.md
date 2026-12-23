@@ -29,6 +29,9 @@ debugging, press "Sign in with Google" in the app and run
 
 ## Try it without Google
 
+In the browser: <https://kuhy.duckdns.org/apps/calendar/>. It starts with
+invented events and keeps what you add in your browser. On your own computer:
+
 ```sh
 dart run tool/demo.dart
 GCAL_SERVER=http://127.0.0.1:8099 GCAL_PROFILE=demo flutter run -d linux

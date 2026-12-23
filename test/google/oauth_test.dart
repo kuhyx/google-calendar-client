@@ -4,9 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_calendar_client/google/calendar_api.dart';
 import 'package:google_calendar_client/google/oauth.dart';
+import 'package:google_calendar_client/site/made_up_google.dart';
 import 'package:http/http.dart' as http;
-
-import '../support/fake_google.dart';
 
 const me = 'me@x.pl';
 const OAuthClient app = (id: 'app-id', secret: 'app-secret');

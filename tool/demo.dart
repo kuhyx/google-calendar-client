@@ -1,8 +1,7 @@
 import 'dart:io';
 
+import 'package:google_calendar_client/site/made_up_google.dart';
 import 'package:http/http.dart' as http;
-
-import '../test/support/fake_google.dart';
 
 /// Serves a made-up Google with a full calendar, to try the app on:
 ///

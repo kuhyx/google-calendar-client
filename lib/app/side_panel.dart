@@ -47,11 +47,14 @@ class SidePanel extends StatelessWidget {
                       style: Theme.of(context).textTheme.labelMedium,
                     ),
                   ),
-                  IconButton(
-                    tooltip: 'Sign out of ${account.email}',
-                    icon: const Icon(Icons.logout, size: 20),
-                    onPressed: () => _signOut(context, account),
-                  ),
+                  if (repository.signedIn.alone)
+                    const SizedBox(height: kMinInteractiveDimension)
+                  else
+                    IconButton(
+                      tooltip: 'Sign out of ${account.email}',
+                      icon: const Icon(Icons.logout, size: 20),
+                      onPressed: () => _signOut(context, account),
+                    ),
                 ],
               ),
             ),
@@ -66,24 +69,26 @@ class SidePanel extends StatelessWidget {
                 onChanged: (on) => repository.show(calendar, on: on ?? false),
               ),
           ],
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.person_add_outlined),
-            title: const Text('Add account'),
-            onTap: () => signIn(context, repository),
-          ),
-          ListTile(
-            leading: const Icon(Icons.sync),
-            title: const Text('Read again'),
-            subtitle: Text(
-              repository.busy
-                  ? 'Reading…'
-                  : readAt == null
-                  ? 'Never read'
-                  : 'Read ${times.day(readAt)}, ${times.time(readAt)}',
+          if (!repository.signedIn.alone) ...[
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.person_add_outlined),
+              title: const Text('Add account'),
+              onTap: () => signIn(context, repository),
             ),
-            onTap: repository.sync,
-          ),
+            ListTile(
+              leading: const Icon(Icons.sync),
+              title: const Text('Read again'),
+              subtitle: Text(
+                repository.busy
+                    ? 'Reading…'
+                    : readAt == null
+                    ? 'Never read'
+                    : 'Read ${times.day(readAt)}, ${times.time(readAt)}',
+              ),
+              onTap: repository.sync,
+            ),
+          ],
         ],
       ),
     );

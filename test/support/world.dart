@@ -2,12 +2,11 @@ import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/text_store.dart';
 import 'package:google_calendar_client/google/calendar_api.dart';
 import 'package:google_calendar_client/google/oauth.dart';
+import 'package:google_calendar_client/site/made_up_google.dart';
 import 'package:google_calendar_client/sync/accounts.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 import 'package:google_calendar_client/sync/draft.dart';
 import 'package:google_calendar_client/sync/local_copy.dart';
-
-import 'fake_google.dart';
 
 const me = 'me@x.pl';
 const home = 'home';

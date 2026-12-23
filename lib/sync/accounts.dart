@@ -27,7 +27,16 @@ class Account {
 class Accounts {
   /// Signs in through [oauth], as [app] unless that is empty, and keeps the
   /// sign-ins in [secrets].
-  new({required this.oauth, required this.secrets, required this.app});
+  new({
+    required this.oauth,
+    required this.secrets,
+    required this.app,
+    this.alone = false,
+  });
+
+  /// Whether the calendars are kept here only, with no Google behind them: the
+  /// version for a web page.
+  final bool alone;
 
   /// Google's sign-in.
   final OAuth oauth;

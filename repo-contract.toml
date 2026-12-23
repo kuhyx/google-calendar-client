@@ -1,0 +1,10 @@
+# What this repo owes kuhyx/utils (scripts/check_repo_contract.sh).
+
+[site_app]
+name = "calendar"
+title = "Calendar"
+summary = "A calendar with month, week, day and list views, repeating events and undo."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "build/site"
+limits = "Not connected to Google Calendar: events stay in your browser. No guests, no sync."

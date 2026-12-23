@@ -10,6 +10,20 @@ import 'package:http/testing.dart';
 
 /// What one account has at [FakeGoogle].
 class FakeAccount {
+  /// Has nothing yet.
+  new();
+
+  /// Has what [toJson] gave.
+  new fromJson(Json json) {
+    calendars.addAll((json['calendars'] as List<dynamic>).cast());
+    for (final MapEntry(:key, :value) in (json['events'] as Json).entries) {
+      events[key] = (value as Json).cast();
+    }
+  }
+
+  /// Its calendars and events, to keep them.
+  Json toJson() => {'calendars': calendars, 'events': events};
+
   /// Its calendarList.
   final calendars = <Json>[];
 
@@ -147,7 +161,8 @@ class FakeGoogle {
     }
     log.add('${request.method} ${path.substring('/calendar/v3'.length)}');
     final bearer = request.headers['authorization'] ?? '';
-    final account = accounts[bearer.split(' ').last.split('/').first];
+    final account =
+        accounts[bearer.split('/').first.replaceFirst('Bearer ', '')];
     if (account == null) {
       return _refuse(const _Refusal(401, 'authError', 'Invalid Credentials'));
     }
@@ -359,8 +374,9 @@ class FakeGoogle {
   static Json _find(Map<String, Json> events, String id) {
     if (events[id] case final event?) return event;
     final whole = events[id.split('_').first];
-    if (whole != null && _repeats(whole)) {
-      for (final day in _days(events, whole, DateTime(2030))) {
+    final date = DateTime.tryParse(id.split('_').last);
+    if (whole != null && date != null && _repeats(whole)) {
+      for (final day in _days(events, whole, addDays(date, 2))) {
         if (day['id'] == id) return day;
       }
     }

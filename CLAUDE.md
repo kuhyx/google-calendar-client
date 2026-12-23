@@ -13,6 +13,7 @@ app. `README.md` says what it can do and how to register a build at Google.
 - coverage-gaps: `coverage-gaps coverage/lcov.info`
 - check: `tool/check.sh` (what CI runs: format, lint, tests, 100 % coverage)
 - deploy: `git -C ~/src/google-calendar-client pull --ff-only && bash ~/src/google-calendar-client/scripts/deploy.sh` (installs the app on this PC and starts it, then puts the phone app on the app store)
+- site: `python3 ~/src/utils/site_app/publish.py --repo . --check` (the browser version; without `--check` it goes live)
 
 ## Layout
 
@@ -23,8 +24,10 @@ app. `README.md` says what it can do and how to register a build at Google.
   laid over it.
 - `lib/app/` and `lib/main.dart`: the screens. `device.dart` ties them to the
   keyring, the files and the browser of the device.
-- `test/support/`: `fake_google.dart` is a Google in memory, `world.dart` the
-  app on it without screens, `screen.dart` the app with them.
+- `lib/site/`: the version for a web page (`SITE_APP`). `made_up_google.dart` is
+  a Google in memory, also for the tests; `site.dart` keeps it in the browser.
+- `test/support/`: `world.dart` is the app on the made-up Google without
+  screens, `screen.dart` the app with them.
 - `tool/demo.dart`: the same made-up Google over HTTP.
 
 ## Rules
