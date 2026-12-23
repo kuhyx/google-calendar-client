@@ -40,9 +40,17 @@ class FileStore implements TextStore {
     return file.existsSync() ? await file.readAsString() : null;
   }
 
-  // Renamed into place, so a crash leaves the old text and not half a file.
+  Future<void> _last = Future.value();
+
+  // One after the other: two at once would share the file they write first.
   @override
-  Future<void> write(String text) async {
+  Future<void> write(String text) {
+    final before = _last.catchError((_) {});
+    return _last = before.then((_) => _replace(text));
+  }
+
+  // Renamed into place, so a crash leaves the old text and not half a file.
+  Future<void> _replace(String text) async {
     final file = await _file;
     await file.parent.create(recursive: true);
     final fresh = File('${file.path}.new');

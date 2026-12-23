@@ -92,9 +92,8 @@ class OAuth {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final back = 'http://127.0.0.1:${server.port}';
     try {
-      final code = _code(server, state);
       // Waited for below; the browser may fail to open before that.
-      code.ignore();
+      final code = _code(server, state)..ignore();
       final opened = await open(
         servers.consent.replace(
           queryParameters: {
@@ -199,7 +198,7 @@ class OAuth {
     return ({fresh = false}) async {
       final kept = current;
       if (kept != null && !fresh && DateTime.now().isBefore(ends)) {
-        return kept;
+        return await kept;
       }
       // Requests that run at once share one renewal.
       ends = DateTime.now().add(const Duration(minutes: 1));

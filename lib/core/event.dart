@@ -90,7 +90,7 @@ Json timeJson(DateTime time, {required bool allDay, String? zone}) => {
 /// One event, or one day of a repeating one.
 class CalEvent {
   /// Reads the event [json] of [calendar] in [account].
-  const new(this.account, this.calendar, this.json);
+  new(this.account, this.calendar, this.json);
 
   /// The Google account it was read from.
   final String account;
@@ -117,10 +117,10 @@ class CalEvent {
   bool get allDay => _start['date'] != null;
 
   /// When it starts, in local time.
-  DateTime get start => parseTime(_start);
+  late final DateTime start = parseTime(_start);
 
   /// When it ends, in local time; midnight after the last day of [allDay].
-  DateTime get end => parseTime(json['end'] as Json);
+  late final DateTime end = parseTime(json['end'] as Json);
 
   /// The time zone it was made in.
   String? get timeZone => _start['timeZone'] as String?;
@@ -137,7 +137,7 @@ class CalEvent {
     _ => start,
   };
 
-  /// The rules of a repeating event; its single days do not have them.
+  /// The rules of a repeating event. The app also gives them to its days.
   List<String> get recurrence => [
     ...?(json['recurrence'] as List<dynamic>?)?.cast<String>(),
   ];
@@ -159,6 +159,11 @@ class CalEvent {
     ...?(json['attendees'] as List<dynamic>?)?.cast<Json>(),
   ];
 
+  /// Whether the user said no to it.
+  bool get declined => guests.any(
+    (guest) => guest['self'] == true && guest['responseStatus'] == 'declined',
+  );
+
   /// Whether anyone but the user is invited.
   bool get hasGuests => guests.any((guest) => guest['self'] != true);
 
@@ -169,4 +174,21 @@ class CalEvent {
   bool touches(DateTime from, DateTime to) =>
       start.isBefore(to) &&
       (end.isAfter(from) || (start == end && !start.isBefore(from)));
+}
+
+/// [json] with [changes] laid over it the way a PATCH does: null takes a
+/// value away, and objects are merged.
+Json patched(Json json, Json changes) {
+  final result = {...json};
+  for (final MapEntry(:key, :value) in changes.entries) {
+    final old = result[key];
+    if (value == null) {
+      result.remove(key);
+    } else if (value is Json) {
+      result[key] = patched(old is Json ? old : const {}, value);
+    } else {
+      result[key] = value;
+    }
+  }
+  return result;
 }

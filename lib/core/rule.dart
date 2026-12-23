@@ -94,6 +94,57 @@ class Rule {
     });
   }
 
+  /// The days an event that starts at [start] happens on, up to [horizon].
+  ///
+  /// For showing a series before Google worked it out, so it knows the rules
+  /// this app makes and takes the rest for what comes closest.
+  Iterable<DateTime> starts(DateTime start, DateTime horizon) sync* {
+    final end = parts['UNTIL'];
+    final last = end == null ? horizon : DateTime.parse(end).toLocal();
+    var left = count ?? -1;
+    for (var shift = 0; left != 0; shift++) {
+      final day = addDays(dayOf(start), shift);
+      final time = DateTime(
+        day.year,
+        day.month,
+        day.day,
+        start.hour,
+        start.minute,
+      );
+      if (time.isAfter(last) || time.isAfter(horizon)) return;
+      // The first day always counts, also when the rule leaves it out.
+      if (shift > 0 && !_fits(day, start)) continue;
+      left--;
+      yield time;
+    }
+  }
+
+  bool _fits(DateTime day, DateTime start) {
+    final every = int.tryParse(parts['INTERVAL'] ?? '') ?? 1;
+    final months = (day.year - start.year) * 12 + day.month - start.month;
+    final monday = addDays(start, 1 - start.weekday);
+    final passed = switch (parts['FREQ']) {
+      'DAILY' => daysBetween(start, day),
+      'WEEKLY' => daysBetween(monday, day) ~/ 7,
+      'MONTHLY' => months,
+      _ => months % 12 == 0 ? months ~/ 12 : -1,
+    };
+    if (passed < 0 || passed % every != 0) return false;
+    final name = _days[day.weekday - 1];
+    final days = parts['BYDAY']?.split(',');
+    if (days != null) {
+      final isLast = addDays(day, 7).month != day.month;
+      return days.contains(name) ||
+          days.contains('${_week(day)}$name') ||
+          (isLast && days.contains('-1$name'));
+    }
+    return switch (parts['FREQ']) {
+      'DAILY' => true,
+      'WEEKLY' => day.weekday == start.weekday,
+      _ => '${day.day}' == (parts['BYMONTHDAY'] ?? '${start.day}'),
+    };
+  }
+
   /// The rule in words.
   String describe() {
     final unit = _units[parts['FREQ']];

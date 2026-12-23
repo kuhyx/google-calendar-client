@@ -50,7 +50,9 @@ Future<http.Response> sendRequest(
   http.BaseRequest request,
 ) async {
   try {
-    return await http.Response.fromStream(await client.send(request))
+    return await client
+        .send(request)
+        .then(http.Response.fromStream)
         .timeout(const Duration(seconds: 30));
   } on Exception {
     throw const ApiException('Google cannot be reached.');
@@ -95,7 +97,12 @@ class CalendarApi {
     if (answer.statusCode == 401) answer = await attempt(fresh: true);
     final text = utf8.decode(answer.bodyBytes);
     if (answer.statusCode >= 300) throw _failure(answer.statusCode, text);
-    return text.isEmpty ? {} : jsonDecode(text) as Json;
+    try {
+      return text.isEmpty ? {} : jsonDecode(text) as Json;
+    } on FormatException {
+      // The login page of a hotel's network, for example.
+      throw const ApiException('Google cannot be reached.');
+    }
   }
 
   static ApiException _failure(int status, String text) {
@@ -156,6 +163,26 @@ class CalendarApi {
         'timeMin': from.toUtc().toIso8601String(),
         'timeMax': to.toUtc().toIso8601String(),
       });
+
+  /// The rules of the repeating events of [calendar] between [from] and [to],
+  /// by the event's id. The days [events] gives come without them.
+  Future<Map<String, List<dynamic>>> rules(
+    String calendar,
+    DateTime from,
+    DateTime to,
+  ) async {
+    final items = await _all(_events(calendar), {
+      'maxResults': '2500',
+      'timeMin': from.toUtc().toIso8601String(),
+      'timeMax': to.toUtc().toIso8601String(),
+      'fields': 'nextPageToken,items(id,recurrence)',
+    });
+    return {
+      for (final item in items)
+        if (item['recurrence'] case final List<dynamic> lines)
+          item['id'] as String: lines,
+    };
+  }
 
   /// One event; for a repeating one with its rules.
   Future<Json> event(String calendar, String id) =>
@@ -227,22 +254,31 @@ class CalendarApi {
         query: _tell(guests: tellGuests),
       );
     } on ApiException catch (error) {
-      if (error.status != 410) rethrow;
+      if (error.status != 410 && error.status != 404) rethrow;
     }
   }
 
-  /// Moves the event [id] to the calendar [destination].
+  /// Moves the event [id] to the calendar [destination]. Asking twice moves
+  /// it once.
   Future<Json> move(
     String calendar,
     String id,
     String destination, {
     required bool tellGuests,
-  }) => _call(
-    'POST',
-    [..._events(calendar, id), 'move'],
-    query: {
-      ..._tell(guests: tellGuests),
-      'destination': destination,
-    },
-  );
+  }) async {
+    try {
+      return await _call(
+        'POST',
+        [..._events(calendar, id), 'move'],
+        query: {
+          ..._tell(guests: tellGuests),
+          'destination': destination,
+        },
+      );
+    } on ApiException catch (error) {
+      if (error.status != 404) rethrow;
+      // An earlier try may have moved it without the answer getting here.
+      return await event(destination, id);
+    }
+  }
 }
