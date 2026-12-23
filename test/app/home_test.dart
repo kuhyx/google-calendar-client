@@ -60,7 +60,9 @@ void main() {
     // A view that was chosen is where one is; back leaves the app.
     await screen.tap('View');
     await screen.tap('Day');
-    expect(screen.box('lunch'), findsOneWidget);
+    await screen.tap(screen.box('lunch'));
+    expect(find.text('Wed 23 Dec 2026, 12:00 – 13:00'), findsOneWidget);
+    await screen.tap('Close');
     expect(find.byKey(const Key('now')), findsOneWidget);
     expect(
       tester

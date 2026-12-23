@@ -9,7 +9,7 @@ import 'world.dart';
 
 /// The app on a made-up device.
 class Screen {
-  /// Shows [world] to [tester].
+  /// Shows [world] to the tester.
   new(this.tester, this.world);
 
   final WidgetTester tester;
@@ -79,13 +79,20 @@ class Screen {
     await tester.pumpAndSettle();
   }
 
+  /// Comes back to the app after a look at another one.
+  Future<void> resume() async {
+    const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pumpAndSettle();
+  }
+
   /// Uses the back button of the device.
   Future<void> back() async {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
   }
 }
-
-/// How often [text] is there.
-Matcher shows([int count = 1]) =>
-    count == 0 ? findsNothing : findsNWidgets(count);

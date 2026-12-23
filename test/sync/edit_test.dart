@@ -279,7 +279,9 @@ void main() {
       21,
       7,
       recurrence: [
-        '${Rule.parse(daily.single).endingOn(DateTime(2026, 12, 23), allDay: false)}',
+        Rule.parse(daily.single)
+            .endingOn(DateTime(2026, 12, 23), allDay: false)
+            .toString(),
       ],
     );
     await repository.sync();

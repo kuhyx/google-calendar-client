@@ -166,14 +166,14 @@ void main() {
         event('before', dec(1), dec(2)),
         event('gone', dec(23), dec(24)),
         event('moved', dec(2), dec(3)),
-      ];
-    copy.replace(
-      const CalendarInfo('me', {'id': 'cal'}),
-      [event('moved', dec(23), dec(24))],
-      from: dec(20),
-      to: dec(27),
-      whole: false,
-    );
+      ]
+      ..replace(
+        const CalendarInfo('me', {'id': 'cal'}),
+        [event('moved', dec(23), dec(24))],
+        from: dec(20),
+        to: dec(27),
+        whole: false,
+      );
     expect(
       [for (final event in copy.events) (event.id, event.start.day)],
       [('before', 1), ('moved', 23)],

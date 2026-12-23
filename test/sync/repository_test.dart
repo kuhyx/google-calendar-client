@@ -268,6 +268,7 @@ void main() {
   });
 
   test('a registration the user typed in is kept', () async {
+    world.app = (id: '', secret: '');
     final first = await world.start(signedIn: false);
     first.signedIn.app = (id: 'i', secret: 's');
     await first.signIn();

@@ -96,13 +96,16 @@ class RepeatField extends StatelessWidget {
             ),
           Row(
             children: [
-              TextButton(
-                onPressed: () => _end(context, now),
-                child: Text(switch ((now.until, now.count)) {
-                  (final until?, _) => 'Until ${Times.of(context).day(until)}',
-                  (_, final count?) => '$count times',
-                  _ => 'No end',
-                }),
+              Flexible(
+                child: TextButton(
+                  onPressed: () => _end(context, now),
+                  child: Text(switch ((now.until, now.count)) {
+                    (final until?, _) =>
+                      'Until ${Times.of(context).day(until)}',
+                    (_, final count?) => '$count times',
+                    _ => 'No end',
+                  }),
+                ),
               ),
               if (now.until != null || now.count != null)
                 IconButton(

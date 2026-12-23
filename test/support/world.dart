@@ -21,13 +21,25 @@ class FastOAuth extends OAuth {
 
   String? email = me;
 
+  /// The apps that asked.
+  final apps = <OAuthClient>[];
+
+  /// What the user waits for before agreeing.
+  Future<void>? wait;
+
   @override
   Future<String> signIn(
     OAuthClient app,
     Future<bool> Function(Uri) open,
-  ) async => email == null
-      ? throw const ApiException('Google did not get your consent.')
-      : 'refresh-$email';
+  ) async {
+    apps.add(app);
+    final who = email;
+    await wait;
+    if (who == null) {
+      throw const ApiException('Google did not get your consent.');
+    }
+    return 'refresh-$who';
+  }
 }
 
 /// A store that can break.
