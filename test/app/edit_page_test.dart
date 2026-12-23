@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_calendar_client/app/edit_page.dart';
 import 'package:google_calendar_client/app/event_page.dart';
 import 'package:google_calendar_client/core/event.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/screen.dart';
@@ -273,8 +274,12 @@ void main() {
     await screen.reach('No end');
     await date(screen, '01/31/2027');
     await screen.tap('Save');
+    // The end of that day here, as Google wants it: in UTC.
+    final until = DateFormat(
+      "yyyyMMdd'T'HHmmss'Z'",
+    ).format(DateTime(2027, 1, 31, 23, 59, 59).toUtc());
     expect(only()['recurrence'], [
-      'RRULE:FREQ=WEEKLY;BYDAY=WE,FR;INTERVAL=2;UNTIL=20270131T225959Z',
+      'RRULE:FREQ=WEEKLY;BYDAY=WE,FR;INTERVAL=2;UNTIL=$until',
     ]);
   });
 
