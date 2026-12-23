@@ -23,6 +23,15 @@ Future<void> main(List<String> arguments) async {
       await request.response.redirect(google.agree(uri, 'demo@example.com'));
       continue;
     }
+    if (!{
+      'calendar',
+      'token',
+      'revoke',
+    }.contains(uri.pathSegments.firstOrNull)) {
+      request.response.statusCode = HttpStatus.notFound;
+      await request.response.close();
+      continue;
+    }
     final asked = http.Request(request.method, uri);
     request.headers.forEach((name, values) {
       asked.headers[name] = values.join(',');

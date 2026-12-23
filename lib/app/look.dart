@@ -1,4 +1,5 @@
 import 'package:design_system/design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/views.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
@@ -181,14 +182,24 @@ class DayNumber extends StatelessWidget {
   }
 }
 
-/// Opens [page]: beside nothing on a phone, in a window of its own where there
-/// is room. Gives what the page was closed with.
-Future<T?> showPanel<T>(BuildContext context, Widget page) => isWide(context)
-    ? showDialog<T>(
-        context: context,
-        builder: (_) => Dialog(
-          clipBehavior: Clip.antiAlias,
-          child: SizedBox(width: 560, height: 720, child: page),
-        ),
-      )
-    : Navigator.of(context).push(MaterialPageRoute<T>(builder: (_) => page));
+/// Opens [page]: over everything on a phone, in a window of its own where there
+/// is room. Escape goes back. Gives what the page was closed with.
+Future<T?> showPanel<T>(BuildContext context, Widget page) {
+  final navigator = Navigator.of(context);
+  // The scope has the focus when no field has it: keys reach the shortcut.
+  final panel = CallbackShortcuts(
+    bindings: {
+      const SingleActivator(LogicalKeyboardKey.escape): navigator.maybePop,
+    },
+    child: FocusScope(autofocus: true, child: page),
+  );
+  return isWide(context)
+      ? showDialog<T>(
+          context: context,
+          builder: (_) => Dialog(
+            clipBehavior: Clip.antiAlias,
+            child: SizedBox(width: 560, height: 720, child: panel),
+          ),
+        )
+      : navigator.push(MaterialPageRoute<T>(builder: (_) => panel));
+}

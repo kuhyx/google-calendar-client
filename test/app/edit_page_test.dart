@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_calendar_client/app/edit_page.dart';
+import 'package:google_calendar_client/app/event_page.dart';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -188,6 +189,29 @@ void main() {
       {'email': 'ann@x.pl', 'responseStatus': 'accepted'},
       {'email': 'bob@x.pl'},
     ]);
+  });
+
+  testWidgets('Escape closes the page, on a phone and in a window', (
+    tester,
+  ) async {
+    world.event('lunch', 23, 12);
+    for (final width in [400.0, 1280.0]) {
+      final screen = Screen(tester, world);
+      await screen.start(width: width);
+      await screen.tap('New event');
+      await screen.press(LogicalKeyboardKey.escape);
+      expect(find.byType(EditPage), findsNothing);
+      await screen.tap('New event');
+      await screen.type('Title', 'x');
+      await screen.press(LogicalKeyboardKey.escape);
+      expect(find.text('Discard your changes?'), findsOneWidget);
+      await screen.tap('Discard');
+      expect(find.byType(EditPage), findsNothing);
+      await screen.tap(screen.box('lunch'));
+      expect(find.byType(EventPage), findsOneWidget);
+      await screen.press(LogicalKeyboardKey.escape);
+      expect(find.byType(EventPage), findsNothing);
+    }
   });
 
   testWidgets('what one typed is not lost by accident', (tester) async {
