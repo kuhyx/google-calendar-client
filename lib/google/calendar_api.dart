@@ -122,8 +122,10 @@ class CalendarApi {
     }
   }
 
-  Future<List<Json>> _all(List<String> path, Map<String, String> query) async {
-    final items = <Json>[];
+  Future<List<Json>> _all(List<String> path, Map<String, String> query) =>
+      _each(path, query).toList();
+
+  Stream<Json> _each(List<String> path, Map<String, String> query) async* {
     String? page;
     do {
       final answer = await _call(
@@ -131,10 +133,11 @@ class CalendarApi {
         path,
         query: {...query, 'pageToken': ?page},
       );
-      items.addAll(((answer['items'] ?? <dynamic>[]) as List).cast());
+      yield* Stream.fromIterable(
+        ((answer['items'] ?? <dynamic>[]) as List).cast(),
+      );
       page = answer['nextPageToken'] as String?;
     } while (page != null);
-    return items;
   }
 
   static List<String> _events(String calendar, [String? id]) => [
@@ -145,8 +148,31 @@ class CalendarApi {
   ];
 
   /// The calendars the user sees in Google Calendar.
-  Future<List<Json>> calendars() =>
-      _all(['users', 'me', 'calendarList'], {'maxResults': '250'});
+  ///
+  /// Google refuses the whole list when one calendar in it is no longer
+  /// shared with the user. Then they are read one by one up to that one, and
+  /// the user's own wherever they are: only calendars of others that come
+  /// after it are missing.
+  Future<List<Json>> calendars() async {
+    const list = ['users', 'me', 'calendarList'];
+    try {
+      return await _all(list, {'maxResults': '250'});
+    } on ApiException catch (error) {
+      if (error.status != 404) rethrow;
+    }
+    final found = <Object?, Json>{};
+    try {
+      await for (final one in _each(list, {'maxResults': '1'})) {
+        found[one['id']] = one;
+      }
+    } on ApiException catch (error) {
+      if (error.status != 404) rethrow;
+    }
+    for (final one in await _all(list, {'minAccessRole': 'writer'})) {
+      found[one['id']] = one;
+    }
+    return found.values.toList();
+  }
 
   /// The user's settings by name.
   Future<Map<String, String>> settings() async => {

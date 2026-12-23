@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:google_calendar_client/core/event.dart';
@@ -217,7 +218,7 @@ class FakeGoogle {
     final path = request.url.pathSegments.skip(2).toList();
     final query = request.url.queryParameters;
     if (path case ['users', 'me', 'calendarList']) {
-      return _page(account.calendars, query);
+      return _calendars(account.calendars, query);
     }
     if (path case ['users', 'me', 'settings']) {
       return _page([
@@ -406,11 +407,30 @@ class FakeGoogle {
     ];
   }
 
-  http.Response _page(List<Json> items, Map<String, String> query) {
+  /// Like Google, it refuses a page with a calendar the account may not see.
+  http.Response _calendars(List<Json> all, Map<String, String> query) {
+    final size = min(pageSize, int.parse(query['maxResults'] ?? '100'));
     final from = int.parse(query['pageToken'] ?? '0');
-    final to = from + pageSize;
+    final own = query['minAccessRole'] == 'writer';
+    final items = [
+      for (final one in all)
+        if (!own || const {'owner', 'writer'}.contains(one['accessRole'])) one,
+    ];
+    if (items.skip(from).take(size).any((one) => one['accessRole'] == 'none')) {
+      throw const _Refusal(404, 'notFound', 'Not Found');
+    }
+    return _page(items, query, size: size);
+  }
+
+  http.Response _page(
+    List<Json> items,
+    Map<String, String> query, {
+    int? size,
+  }) {
+    final from = int.parse(query['pageToken'] ?? '0');
+    final to = from + (size ?? pageSize);
     return _json({
-      'items': items.skip(from).take(pageSize).toList(),
+      'items': items.skip(from).take(to - from).toList(),
       if (to < items.length) 'nextPageToken': '$to',
     });
   }

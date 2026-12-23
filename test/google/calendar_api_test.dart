@@ -52,6 +52,19 @@ void main() {
     });
   });
 
+  test('a calendar Google lost does not hide the others', () async {
+    google
+      ..addCalendar(me, 'before', name: 'Before')
+      ..addCalendar(me, 'lost', name: 'Lost', role: 'none')
+      ..addCalendar(me, 'after', name: 'After');
+    Future<List<Object?>> ids() async => [
+      for (final one in await api.calendars()) one['id'],
+    ];
+    expect(await ids(), [me, 'before', 'after']);
+    google.offline = true;
+    await expectLater(api.calendars(), throwsA(isA<ApiException>()));
+  });
+
   test('all pages of the events are read', () async {
     google.pageSize = 2;
     add('daily', 1, recurrence: ['RRULE:FREQ=DAILY;COUNT=4']);
