@@ -95,7 +95,7 @@ class OAuth {
   /// token to keep.
   ///
   /// Without a browser here it waits for one on a computer, which finds the
-  /// page at [signInPort], and tells [elsewhere] so. The computer may also
+  /// page at [door], and tells [elsewhere] so. The computer may also
   /// hand over a sign-in that this app has there. [hint] is the account to
   /// sign in to; without it Google asks for one.
   Future<String> signIn(
@@ -111,7 +111,7 @@ class OAuth {
     final server = await _listen();
     // Kept, as a server that has its answer no longer knows its port.
     final back = 'http://127.0.0.1:${server.port}';
-    final led = server.port == signInPort;
+    final led = server.port == door;
     final consent = servers.consent.replace(
       queryParameters: {
         'client_id': app.id,

@@ -115,13 +115,19 @@ void main() {
 
   group('on a phone', () {
     late OAuth phone;
-    final door = Uri.parse('http://127.0.0.1:$signInPort/');
+    late Uri door;
 
-    setUp(() {
+    // A free port, as this computer may be leading a real phone's
+    // [signInPort] to it now, or test in another worktree. Each test would
+    // wait 30 s for a door that stays shut.
+    setUp(() async {
+      final free = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      door = Uri.parse('http://127.0.0.1:${free.port}/');
+      await free.close();
       phone = OAuth(
         client: google.client,
         servers: oauth.servers,
-        door: signInPort,
+        door: door.port,
       );
     });
 
@@ -179,7 +185,7 @@ void main() {
     test('another program at the door leaves the browser here', () async {
       final other = await ServerSocket.bind(
         InternetAddress.loopbackIPv4,
-        signInPort,
+        door.port,
       );
       addTearDown(other.close);
       expect(await phone.signIn(app, agree), 'refresh-$me');
