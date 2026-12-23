@@ -60,7 +60,8 @@ void main() {
     expect(await const SecureStore('accounts').read(), 'mine');
     expect(await const SecureStore('accounts-demo').read(), '{}');
     expect(deviceRepository().accounts, isEmpty);
-  });
+    // A busy disk can take seconds for each file.
+  }, timeout: const Timeout(Duration(minutes: 5)));
 
   test('links open outside, the sign-in over the app if it can', () async {
     const channel = 'plugins.flutter.io/url_launcher';

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+Comment=See and edit the events of all your Google calendars
+Exec=@APP@
+Icon=google-calendar-client
+Terminal=false
+Categories=Office;Calendar;
+StartupWMClass=com.kuhy.google_calendar_client

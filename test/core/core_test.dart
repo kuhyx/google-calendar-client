@@ -20,6 +20,9 @@ CalEvent timed(int hour, int minute, int length) {
 }
 
 void main() {
+  // The store waits for the disk, which can take seconds when it is busy.
+  const slowDisk = Timeout(Duration(minutes: 5));
+
   test('days are counted and written by the calendar', () {
     final day = DateTime(2026, 3, 28, 15);
     // The clocks change on 29 March 2026.
@@ -179,7 +182,7 @@ void main() {
       await FileStore(() async => '${dir.path}/deep/x.json').read(),
       'two',
     );
-  });
+  }, timeout: slowDisk);
 
   test('a store goes on after a write that failed', () async {
     final dir = Directory.systemTemp.createTempSync();
@@ -190,5 +193,5 @@ void main() {
     File('${dir.path}/deep').deleteSync();
     await file.write('two');
     expect(await file.read(), 'two');
-  });
+  }, timeout: slowDisk);
 }

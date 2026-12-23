@@ -1,3 +1,39 @@
-# google-calendar-client
+# Calendar
 
-new repo google calendar but mine, dart/flutter desktop and mobile 100% test coverage foss
+Google Calendar for Linux and Android: all events of all your calendars, in a
+month, a week, a day or a list. You can add, change and remove events, also
+without a network; changes are sent when it is back. Each one can be undone.
+The app talks to Google directly, there is no server in between.
+
+## Build
+
+Google only lets registered apps in, so a build needs a registration:
+
+1. Make a project at <https://console.cloud.google.com> and enable the
+   [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com).
+2. Set up the consent screen and publish it. While it is in testing, Google
+   ends every sign-in after 7 days.
+3. Make an OAuth client of the type "Desktop app". It works on Android too.
+4. Type its ID and secret in at the first start, or build them in:
+
+```sh
+flutter build linux --release \
+  --dart-define=GCAL_CLIENT_ID=... --dart-define=GCAL_CLIENT_SECRET=...
+```
+
+Linux needs `libsecret` and a keyring, where the sign-in is kept.
+
+## Try it without Google
+
+```sh
+dart run tool/demo.dart
+GCAL_SERVER=http://127.0.0.1:8099 GCAL_PROFILE=demo flutter run -d linux
+```
+
+## Not in it
+
+Reminders, answering invitations, tasks, and moving events by dragging.
+
+## License
+
+MIT

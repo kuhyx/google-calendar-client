@@ -1,17 +1,38 @@
-# google-calendar-client
+# CLAUDE.md
 
-new repo google calendar but mine, dart/flutter desktop and mobile 100% test coverage foss
-
-Created by todoImplementer from todo note `336802d9`. The first session picks the stack that fits the note
-and replaces the placeholders below.
+google-calendar-client: Google Calendar for Linux and Android, one Flutter
+app. `README.md` says what it can do and how to register a build at Google.
 
 ## Commands
 
-- run: (not chosen yet)
-- test: (not chosen yet)
-- lint: (not chosen yet)
+- run: `GCAL_SERVER=http://127.0.0.1:8099 GCAL_PROFILE=demo flutter run -d linux` (made-up Google: keep `dart run tool/demo.dart` running)
+- test: `flutter test --reporter=failures-only`
+- test-changed: `scripts/test_changed.sh`
+- lint: `flutter analyze`
+- coverage: `flutter test --coverage --reporter=failures-only`
+- coverage-gaps: `coverage-gaps coverage/lcov.info`
+- check: `tool/check.sh` (what CI runs: format, lint, tests, 100 % coverage)
+- deploy: `git -C ~/src/google-calendar-client pull --ff-only && bash ~/src/google-calendar-client/scripts/deploy.sh` (installs the app on this PC and starts it, then puts the phone app on the app store)
+
+## Layout
+
+- `lib/core/`: events, repeat rules, views, text stores. No Flutter imports.
+- `lib/google/`: sign-in in the browser (`oauth.dart`) and the calendar API.
+- `lib/sync/`: the local copy, the outbox of changes and the repository the
+  screens talk to. What is shown is the local copy with the waiting changes
+  laid over it.
+- `lib/app/` and `lib/main.dart`: the screens. `device.dart` ties them to the
+  keyring, the files and the browser of the device.
+- `test/support/`: `fake_google.dart` is a Google in memory, `world.dart` the
+  app on it without screens, `screen.dart` the app with them.
+- `tool/demo.dart`: the same made-up Google over HTTP.
 
 ## Rules
 
 - Write the failing check first, then the code. Commit with a `Todo: 336802d9` trailer.
-- Add a `- deploy: <command>` line (installs, releases and health-checks the change) before the first ship.
+- Line coverage stays at 100 %. No ignore comments to get there.
+- Every change is saved on the device first and sent from the outbox.
+- Tests never talk to Google. Set `GCAL_PROFILE` and `GCAL_SERVER` when you run
+  the app yourself: without them you are in the owner's real calendars.
+- Material widgets come from `package:material_ui`, not `flutter/material.dart`.
+- Never log or print tokens or the client secret.
