@@ -1,0 +1,48 @@
+name: google_calendar_client
+description: "Google Calendar on Linux and Android: see, add, change and remove events, also offline."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  # PKCE challenge of the sign-in.
+  crypto: 3.0.7
+  # The shared look of kuhy's apps.
+  design_system:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: design_system-v0.5.3
+      path: design_system
+  flutter:
+    sdk: flutter
+  # Android keystore, libsecret on Linux: refresh tokens live there.
+  flutter_secure_storage: 11.2.0
+  # Google keeps event descriptions as HTML.
+  html: 0.15.8
+  http: 1.7.0
+  intl: 0.20.3
+  # Flutter 3.50 deprecates package:flutter/material.dart; Material lives here.
+  material_ui: 1.14.0
+  # Where the local copy of the calendars is kept.
+  path_provider: 2.1.7
+  url_launcher: 6.3.3
+
+dev_dependencies:
+  flutter_launcher_icons: 0.14.4
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: 11.1.0
+
+flutter:
+  uses-material-design: true
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#211D1B"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"
+  min_sdk_android: 24
