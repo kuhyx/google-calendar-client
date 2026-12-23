@@ -61,10 +61,14 @@ String _page(String title, String text) =>
 display:grid;place-items:center;height:100vh;margin:0">
 <main style="text-align:center"><h1>$title</h1><p>$text</p></main>''';
 
+/// Where a device without a browser waits for one on a computer:
+/// `scripts/sign_in_phone.sh` leads this port of the computer to it.
+const signInPort = 47821;
+
 /// Signs accounts in and keeps their access tokens fresh.
 class OAuth {
   /// Talks to [servers] through [http.Client].
-  const new({
+  new({
     required this.client,
     required this.servers,
     this.patience = const Duration(minutes: 5),
@@ -79,38 +83,53 @@ class OAuth {
   /// How long the user has to answer in the browser.
   final Duration patience;
 
+  // The try that waits for its answer now.
+  HttpServer? _waiting;
+
   /// Asks the user in the browser, which [open] shows. Returns the refresh
   /// token to keep.
+  ///
+  /// Without a browser here it waits for one on a computer, which finds the
+  /// page at [signInPort], and tells [elsewhere] so.
   Future<String> signIn(
     OAuthClient app,
-    Future<bool> Function(Uri) open,
-  ) async {
+    Future<bool> Function(Uri) open, {
+    void Function()? elsewhere,
+  }) async {
     final random = Random.secure();
     final verifier = _random(random);
     final state = _random(random);
     final digest = sha256.convert(ascii.encode(verifier)).bytes;
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final back = 'http://127.0.0.1:${server.port}';
+    var server = await _listen(0);
+    // Kept, as a server that has its answer no longer knows its port.
+    var back = 'http://127.0.0.1:${server.port}';
+    Uri consent() => servers.consent.replace(
+      queryParameters: {
+        'client_id': app.id,
+        'redirect_uri': back,
+        'response_type': 'code',
+        'scope': scopes.join(' '),
+        'state': state,
+        'code_challenge': base64Url.encode(digest).replaceAll('=', ''),
+        'code_challenge_method': 'S256',
+        // Without these two Google gives no refresh token.
+        'access_type': 'offline',
+        'prompt': 'consent',
+      },
+    );
     try {
       // Waited for below; the browser may fail to open before that.
-      final code = _code(server, state)..ignore();
-      final opened = await open(
-        servers.consent.replace(
-          queryParameters: {
-            'client_id': app.id,
-            'redirect_uri': back,
-            'response_type': 'code',
-            'scope': scopes.join(' '),
-            'state': state,
-            'code_challenge': base64Url.encode(digest).replaceAll('=', ''),
-            'code_challenge_method': 'S256',
-            // Without these two Google gives no refresh token.
-            'access_type': 'offline',
-            'prompt': 'consent',
-          },
-        ),
-      );
-      if (!opened) throw const ApiException('No browser could be opened.');
+      var code = _code(server, state)..ignore();
+      if (!await open(consent())) {
+        try {
+          server = await _listen(signInPort);
+        } on SocketException {
+          throw const ApiException('No browser could be opened.');
+        }
+        back = 'http://127.0.0.1:$signInPort';
+        code = _code(server, state, consent())..ignore();
+        elsewhere?.call();
+      }
       final answer = await _token({
         'client_id': app.id,
         'client_secret': app.secret,
@@ -131,10 +150,22 @@ class OAuth {
     }
   }
 
-  Future<String> _code(HttpServer server, String state) async {
+  // Ends the try before, which the user has given up.
+  Future<HttpServer> _listen(int port) async {
+    await _waiting?.close(force: true);
+    return _waiting = await HttpServer.bind(InternetAddress.loopbackIPv4, port);
+  }
+
+  // A browser that comes without an answer is sent to [consent] for it.
+  Future<String> _code(HttpServer server, String state, [Uri? consent]) async {
+    final wait = consent == null ? patience : patience * 6;
     try {
-      await for (final request in server.timeout(patience)) {
+      await for (final request in server.timeout(wait)) {
         final query = request.uri.queryParameters;
+        if (consent != null && '${request.uri}' == '/') {
+          await request.response.redirect(consent);
+          continue;
+        }
         // Browsers also ask for an icon, and other programs could knock here.
         final ours = query['state'] == state;
         final code = ours ? query['code'] : null;

@@ -11,9 +11,22 @@ Future<void> signIn(BuildContext context, CalendarRepository repository) async {
   // One who closes the browser tries again; what the first try says then, some
   // minutes later, is of no interest.
   final number = ++_tries;
+  final messenger = ScaffoldMessenger.of(context);
   showToast(context, 'Go on in the browser.');
+  void elsewhere() => messenger
+    ..clearSnackBars()
+    ..showSnackBar(
+      const SnackBar(
+        content: Text(
+          'No browser here. Connect this device to a computer and run '
+          'scripts/sign_in_phone.sh there: it opens the page of Google.',
+        ),
+        duration: Duration(minutes: 30),
+      ),
+    );
   try {
-    await repository.signIn();
+    await repository.signIn(elsewhere: elsewhere);
+    messenger.clearSnackBars();
   } on ApiException catch (error) {
     if (context.mounted && number == _tries) showError(context, error.message);
   }

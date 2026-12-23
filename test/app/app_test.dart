@@ -66,6 +66,24 @@ void main() {
     expect(find.text('Google did not get your consent.'), findsNothing);
   });
 
+  testWidgets('without a browser it tells how to use a computer', (
+    tester,
+  ) async {
+    final screen = Screen(tester, world);
+    await screen.start(signedIn: false);
+    final agreed = Completer<void>();
+    world.oauth
+      ..bare = true
+      ..wait = agreed.future;
+    await screen.tap('Sign in with Google');
+    await tester.pump(const Duration(minutes: 10));
+    expect(find.textContaining('scripts/sign_in_phone.sh'), findsOneWidget);
+    agreed.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.textContaining('scripts/sign_in_phone.sh'), findsNothing);
+  });
+
   testWidgets('a build of ones own asks for its registration', (tester) async {
     world.app = (id: '', secret: '');
     final screen = Screen(tester, world);

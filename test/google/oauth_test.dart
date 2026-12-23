@@ -85,10 +85,6 @@ void main() {
   });
 
   test('the sign-in ends without a browser or an answer', () async {
-    await expectLater(
-      oauth.signIn(app, (_) async => false),
-      failure('No browser could be opened.'),
-    );
     final hasty = OAuth(
       client: google.client,
       servers: oauth.servers,
@@ -97,6 +93,48 @@ void main() {
     await expectLater(
       hasty.signIn(app, (_) async => true),
       failure('The sign-in took too long. Try again.'),
+    );
+  });
+
+  test('without a browser one on a computer does it', () async {
+    final asked = Completer<void>();
+    final token = oauth.signIn(
+      app,
+      (_) async => false,
+      elsewhere: asked.complete,
+    );
+    await asked.future;
+    final door = Uri.parse('http://127.0.0.1:$signInPort/');
+    final sent = await http.Client().send(
+      http.Request('GET', door)..followRedirects = false,
+    );
+    final consent = Uri.parse(sent.headers['location']!);
+    expect(consent.queryParameters['redirect_uri'], door.origin);
+    expect((await http.get(door.resolve('/favicon.ico'))).statusCode, 404);
+    await agree(consent);
+    expect(await token, 'refresh-$me');
+  });
+
+  test('a new try ends the one before', () async {
+    final asked = Completer<void>();
+    final first = expectLater(
+      oauth.signIn(app, (_) async => false, elsewhere: asked.complete),
+      failure('The sign-in took too long. Try again.'),
+    );
+    await asked.future;
+    expect(await oauth.signIn(app, agree), 'refresh-$me');
+    await first;
+  });
+
+  test('another program at the door of the computer', () async {
+    final other = await ServerSocket.bind(
+      InternetAddress.loopbackIPv4,
+      signInPort,
+    );
+    addTearDown(other.close);
+    await expectLater(
+      oauth.signIn(app, (_) async => false),
+      failure('No browser could be opened.'),
     );
   });
 

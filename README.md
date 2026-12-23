@@ -23,6 +23,10 @@ flutter build linux --release \
 
 Linux needs `libsecret` and a keyring, where the sign-in is kept.
 
+A phone without a browser signs in through a computer: connect it with USB
+debugging, press "Sign in with Google" in the app and run
+`scripts/sign_in_phone.sh`.
+
 ## Try it without Google
 
 ```sh

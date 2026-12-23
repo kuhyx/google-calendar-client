@@ -24,15 +24,20 @@ class FastOAuth extends OAuth {
   /// The apps that asked.
   final apps = <OAuthClient>[];
 
+  /// Whether the device has no browser.
+  bool bare = false;
+
   /// What the user waits for before agreeing.
   Future<void>? wait;
 
   @override
   Future<String> signIn(
     OAuthClient app,
-    Future<bool> Function(Uri) open,
-  ) async {
+    Future<bool> Function(Uri) open, {
+    void Function()? elsewhere,
+  }) async {
     apps.add(app);
+    if (bare) elsewhere?.call();
     final who = email;
     await wait;
     if (who == null) {
