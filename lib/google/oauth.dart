@@ -112,9 +112,11 @@ class OAuth {
         'state': state,
         'code_challenge': base64Url.encode(digest).replaceAll('=', ''),
         'code_challenge_method': 'S256',
-        // Without these two Google gives no refresh token.
+        // Without offline and consent Google gives no refresh token. Without
+        // select_account it takes the only account the browser knows, which
+        // is often the one that is signed in here already.
         'access_type': 'offline',
-        'prompt': 'consent',
+        'prompt': 'select_account consent',
       },
     );
     try {

@@ -48,6 +48,15 @@ void main() {
     expect(pages.single.body, contains('Signed in'));
   });
 
+  test('a second account can be picked while the first is logged in', () async {
+    final asked = <String?>[];
+    await oauth.signIn(app, (consent) {
+      asked.add(consent.queryParameters['prompt']);
+      return agree(consent);
+    });
+    expect(asked, ['select_account consent']);
+  });
+
   test('strangers at the door are sent away', () async {
     final knocks = <int>[];
     final token = await oauth.signIn(app, (consent) async {
