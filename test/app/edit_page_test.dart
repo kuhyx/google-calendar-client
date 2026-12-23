@@ -275,9 +275,8 @@ void main() {
     await date(screen, '01/31/2027');
     await screen.tap('Save');
     // The end of that day here, as Google wants it: in UTC.
-    final until = DateFormat(
-      "yyyyMMdd'T'HHmmss'Z'",
-    ).format(DateTime(2027, 1, 31, 23, 59, 59).toUtc());
+    final until = DateFormat("yyyyMMdd'T'HHmmss'Z'")
+        .format(DateTime(2027, 1, 31, 23, 59, 59).toUtc());
     expect(only()['recurrence'], [
       'RRULE:FREQ=WEEKLY;BYDAY=WE,FR;INTERVAL=2;UNTIL=$until',
     ]);
