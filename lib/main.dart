@@ -3,9 +3,19 @@ import 'package:google_calendar_client/app/device.dart';
 import 'package:google_calendar_client/site/site.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() => runApp(
+/// The account that `--sign-in=me@example.com` in [arguments] names.
+String? accountIn(List<String> arguments) {
+  const option = '--sign-in=';
+  return arguments
+      .where((argument) => argument.startsWith(option))
+      .firstOrNull
+      ?.substring(option.length);
+}
+
+void main([List<String> arguments = const []]) => runApp(
   CalendarApp(
     repository: siteApp ? siteRepository() : deviceRepository(),
     openLink: openLink,
+    signInAs: accountIn(arguments),
   ),
 );

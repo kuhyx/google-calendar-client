@@ -27,6 +27,11 @@ A phone without a browser signs in through a computer: connect it with USB
 debugging, press "Sign in with Google" in the app and run
 `scripts/sign_in_phone.sh`.
 
+On the PC, `google_calendar_client --sign-in=me@example.com` goes straight to
+Google's page for that account. While the phone waits for a computer, it also
+takes a sign-in of the same registration: `POST /` with `state` and
+`refresh_token` (`OAuth.signIn` in `lib/google/oauth.dart`).
+
 ## Try it without Google
 
 In the browser: <https://kuhy.duckdns.org/apps/calendar/>. It starts with

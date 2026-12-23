@@ -36,7 +36,12 @@ class _WordsDelegate extends LocalizationsDelegate<MaterialLocalizations> {
 /// The whole app.
 class CalendarApp extends StatefulWidget {
   /// Shows [repository], and ends it with the app.
-  const new({required this.repository, required this.openLink, super.key});
+  const new({
+    required this.repository,
+    required this.openLink,
+    this.signInAs,
+    super.key,
+  });
 
   /// The user's calendars.
   final CalendarRepository repository;
@@ -44,12 +49,16 @@ class CalendarApp extends StatefulWidget {
   /// Opens links.
   final OpenLink openLink;
 
+  /// The account to sign in to at the start, unless it is signed in.
+  final String? signInAs;
+
   @override
   State<CalendarApp> createState() => _CalendarAppState();
 }
 
 class _CalendarAppState extends State<CalendarApp> {
   late final AppLifecycleListener _lifecycle;
+  final _navigator = GlobalKey<NavigatorState>();
 
   CalendarRepository get _repository => widget.repository;
 
@@ -64,7 +73,13 @@ class _CalendarAppState extends State<CalendarApp> {
 
   Future<void> _start() async {
     await _repository.load();
-    if (mounted) _repository.start();
+    if (!mounted) return;
+    _repository.start();
+    final wanted = widget.signInAs;
+    if (wanted == null || _repository.accounts.any((a) => a.email == wanted)) {
+      return;
+    }
+    await signIn(_navigator.currentContext!, _repository, hint: wanted);
   }
 
   @override
@@ -79,6 +94,7 @@ class _CalendarAppState extends State<CalendarApp> {
     listenable: _repository,
     builder: (context, _) => MaterialApp(
       title: 'Calendar',
+      navigatorKey: _navigator,
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
       debugShowCheckedModeBanner: false,

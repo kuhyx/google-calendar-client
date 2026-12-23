@@ -61,8 +61,8 @@ String _page(String title, String text) =>
 display:grid;place-items:center;height:100vh;margin:0">
 <main style="text-align:center"><h1>$title</h1><p>$text</p></main>''';
 
-/// Where a device without a browser waits for one on a computer:
-/// `scripts/sign_in_phone.sh` leads this port of the computer to it.
+/// Where a phone waits for a computer: `scripts/sign_in_phone.sh` leads this
+/// port of the computer to it.
 const signInPort = 47821;
 
 /// Signs accounts in and keeps their access tokens fresh.
@@ -72,6 +72,7 @@ class OAuth {
     required this.client,
     required this.servers,
     this.patience = const Duration(minutes: 5),
+    this.door = 0,
   });
 
   /// Sends the requests.
@@ -83,6 +84,10 @@ class OAuth {
   /// How long the user has to answer in the browser.
   final Duration patience;
 
+  /// The port that waits for the answer, if it is free: [signInPort] where a
+  /// computer may help out, 0 for any.
+  final int door;
+
   // The try that waits for its answer now.
   HttpServer? _waiting;
 
@@ -90,20 +95,24 @@ class OAuth {
   /// token to keep.
   ///
   /// Without a browser here it waits for one on a computer, which finds the
-  /// page at [signInPort], and tells [elsewhere] so.
+  /// page at [signInPort], and tells [elsewhere] so. The computer may also
+  /// hand over a sign-in that this app has there. [hint] is the account to
+  /// sign in to; without it Google asks for one.
   Future<String> signIn(
     OAuthClient app,
     Future<bool> Function(Uri) open, {
     void Function()? elsewhere,
+    String? hint,
   }) async {
     final random = Random.secure();
     final verifier = _random(random);
     final state = _random(random);
     final digest = sha256.convert(ascii.encode(verifier)).bytes;
-    var server = await _listen(0);
+    final server = await _listen();
     // Kept, as a server that has its answer no longer knows its port.
-    var back = 'http://127.0.0.1:${server.port}';
-    Uri consent() => servers.consent.replace(
+    final back = 'http://127.0.0.1:${server.port}';
+    final led = server.port == signInPort;
+    final consent = servers.consent.replace(
       queryParameters: {
         'client_id': app.id,
         'redirect_uri': back,
@@ -116,27 +125,24 @@ class OAuth {
         // select_account it takes the only account the browser knows, which
         // is often the one that is signed in here already.
         'access_type': 'offline',
-        'prompt': 'select_account consent',
+        'prompt': hint == null ? 'select_account consent' : 'consent',
+        'login_hint': ?hint,
       },
     );
     try {
       // Waited for below; the browser may fail to open before that.
-      var code = _code(server, state)..ignore();
-      if (!await open(consent())) {
-        try {
-          server = await _listen(signInPort);
-        } on SocketException {
-          throw const ApiException('No browser could be opened.');
-        }
-        back = 'http://127.0.0.1:$signInPort';
-        code = _code(server, state, consent())..ignore();
+      final answered = _code(server, state, led ? consent : null)..ignore();
+      if (!await open(consent)) {
+        if (!led) throw const ApiException('No browser could be opened.');
         elsewhere?.call();
       }
+      final (kind, value) = await answered;
+      if (kind == _handed) return value;
       final answer = await _token({
         'client_id': app.id,
         'client_secret': app.secret,
         'grant_type': 'authorization_code',
-        'code': await code,
+        'code': value,
         'code_verifier': verifier,
         'redirect_uri': back,
       });
@@ -153,24 +159,41 @@ class OAuth {
   }
 
   // Ends the try before, which the user has given up.
-  Future<HttpServer> _listen(int port) async {
+  Future<HttpServer> _listen() async {
     await _waiting?.close(force: true);
-    return _waiting = await HttpServer.bind(InternetAddress.loopbackIPv4, port);
+    final here = InternetAddress.loopbackIPv4;
+    try {
+      return _waiting = await HttpServer.bind(here, door);
+    } on SocketException {
+      return _waiting = await HttpServer.bind(here, 0);
+    }
   }
 
-  // A browser that comes without an answer is sent to [consent] for it.
-  Future<String> _code(HttpServer server, String state, [Uri? consent]) async {
+  static const _handed = 'refresh_token';
+
+  // A browser that comes without an answer is sent to [consent] for it. With
+  // [consent] the answer may be a sign-in that is [_handed] over. That is no
+  // way in: who can reach this port could sign in on the page as well.
+  Future<(String, String)> _code(
+    HttpServer server,
+    String state, [
+    Uri? consent,
+  ]) async {
     final wait = consent == null ? patience : patience * 6;
     try {
       await for (final request in server.timeout(wait)) {
-        final query = request.uri.queryParameters;
-        if (consent != null && '${request.uri}' == '/') {
+        final posted = consent != null && request.method == 'POST';
+        final query = posted
+            ? Uri.splitQueryString(await utf8.decodeStream(request))
+            : request.uri.queryParameters;
+        if (consent != null && !posted && '${request.uri}' == '/') {
           await request.response.redirect(consent);
           continue;
         }
         // Browsers also ask for an icon, and other programs could knock here.
         final ours = query['state'] == state;
-        final code = ours ? query['code'] : null;
+        final kind = posted ? _handed : 'code';
+        final code = ours ? query[kind] : null;
         request.response
           ..statusCode = ours ? HttpStatus.ok : HttpStatus.notFound
           ..headers.contentType = ContentType.html
@@ -180,7 +203,7 @@ class OAuth {
                 : _page('Signed in', 'Close this page and go back to the app.'),
           );
         await request.response.close();
-        if (code != null) return code;
+        if (code != null) return (kind, code);
         if (ours) throw const ApiException('Google did not get your consent.');
       }
     } on TimeoutException {

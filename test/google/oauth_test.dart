@@ -57,6 +57,15 @@ void main() {
     expect(asked, ['select_account consent']);
   });
 
+  test('an account that is named is not asked for', () async {
+    final asked = <String, String>{};
+    await oauth.signIn(app, (consent) {
+      asked.addAll(consent.queryParameters);
+      return agree(consent);
+    }, hint: me);
+    expect([asked['prompt'], asked['login_hint']], ['consent', me]);
+  });
+
   test('strangers at the door are sent away', () async {
     final knocks = <int>[];
     final token = await oauth.signIn(app, (consent) async {
@@ -104,42 +113,109 @@ void main() {
     );
   });
 
-  test('without a browser one on a computer does it', () async {
-    final asked = Completer<void>();
-    final token = oauth.signIn(
-      app,
-      (_) async => false,
-      elsewhere: asked.complete,
-    );
-    await asked.future;
+  group('on a phone', () {
+    late OAuth phone;
     final door = Uri.parse('http://127.0.0.1:$signInPort/');
-    final sent = await http.Client().send(
-      http.Request('GET', door)..followRedirects = false,
-    );
-    final consent = Uri.parse(sent.headers['location']!);
-    expect(consent.queryParameters['redirect_uri'], door.origin);
-    expect((await http.get(door.resolve('/favicon.ico'))).statusCode, 404);
-    await agree(consent);
-    expect(await token, 'refresh-$me');
+
+    setUp(() {
+      phone = OAuth(
+        client: google.client,
+        servers: oauth.servers,
+        door: signInPort,
+      );
+    });
+
+    Future<Uri> consentAtTheDoor() async {
+      final sent = await http.Client().send(
+        http.Request('GET', door)..followRedirects = false,
+      );
+      return Uri.parse(sent.headers['location']!);
+    }
+
+    Future<int> hand(String? state) async => (await http.post(
+      door,
+      body: {'state': ?state, 'refresh_token': 'refresh-$me'},
+    )).statusCode;
+
+    test('without a browser one on a computer does it', () async {
+      final asked = Completer<void>();
+      final token = phone.signIn(
+        app,
+        (_) async => false,
+        elsewhere: asked.complete,
+      );
+      await asked.future;
+      final consent = await consentAtTheDoor();
+      expect(consent.queryParameters['redirect_uri'], door.origin);
+      expect((await http.get(door.resolve('/favicon.ico'))).statusCode, 404);
+      await agree(consent);
+      expect(await token, 'refresh-$me');
+    });
+
+    test('a computer hands over its own sign-in', () async {
+      final asked = Completer<void>();
+      final token = phone.signIn(
+        app,
+        (_) async => false,
+        elsewhere: asked.complete,
+      );
+      await asked.future;
+      final state = (await consentAtTheDoor()).queryParameters['state'];
+      expect([await hand(null), await hand('wrong')], [404, 404]);
+      expect(await hand(state), 200);
+      expect(await token, 'refresh-$me');
+    });
+
+    test('a computer does so while a browser is open here', () async {
+      var elsewhere = false;
+      final token = await phone.signIn(app, (_) async {
+        final state = (await consentAtTheDoor()).queryParameters['state'];
+        expect(await hand(state), 200);
+        return true;
+      }, elsewhere: () => elsewhere = true);
+      expect([token, elsewhere], ['refresh-$me', false]);
+    });
+
+    test('another program at the door leaves the browser here', () async {
+      final other = await ServerSocket.bind(
+        InternetAddress.loopbackIPv4,
+        signInPort,
+      );
+      addTearDown(other.close);
+      expect(await phone.signIn(app, agree), 'refresh-$me');
+      await expectLater(
+        phone.signIn(app, (_) async => false),
+        failure('No browser could be opened.'),
+      );
+    });
+
+    test('a new try ends the one before', () async {
+      final asked = Completer<void>();
+      final first = expectLater(
+        phone.signIn(app, (_) async => false, elsewhere: asked.complete),
+        failure('The sign-in took too long. Try again.'),
+      );
+      await asked.future;
+      expect(await phone.signIn(app, agree), 'refresh-$me');
+      await first;
+    });
   });
 
-  test('a new try ends the one before', () async {
-    final asked = Completer<void>();
-    final first = expectLater(
-      oauth.signIn(app, (_) async => false, elsewhere: asked.complete),
-      failure('The sign-in took too long. Try again.'),
-    );
-    await asked.future;
-    expect(await oauth.signIn(app, agree), 'refresh-$me');
-    await first;
+  test('a browser here cannot hand over a sign-in', () async {
+    final answers = <int>[];
+    await oauth.signIn(app, (consent) async {
+      final query = consent.queryParameters;
+      final answer = await http.post(
+        Uri.parse(query['redirect_uri']!),
+        body: {'state': query['state'], 'refresh_token': 'evil'},
+      );
+      answers.add(answer.statusCode);
+      return await agree(consent);
+    });
+    expect(answers, [404]);
   });
 
-  test('another program at the door of the computer', () async {
-    final other = await ServerSocket.bind(
-      InternetAddress.loopbackIPv4,
-      signInPort,
-    );
-    addTearDown(other.close);
+  test('a computer needs a browser of its own', () async {
     await expectLater(
       oauth.signIn(app, (_) async => false),
       failure('No browser could be opened.'),

@@ -115,12 +115,13 @@ class CalendarRepository extends ChangeNotifier {
 
   // Accounts.
 
-  /// Lets the user sign in to one more account, or to one again. Throws an
+  /// Lets the user sign in to one more account, or to [hint]. Throws an
   /// [ApiException] when that did not work.
-  Future<void> signIn({void Function()? elsewhere}) async {
+  Future<void> signIn({void Function()? elsewhere, String? hint}) async {
     final (account, calendars) = await signedIn.signIn(
       open,
       elsewhere: elsewhere,
+      hint: hint,
     );
     local.list(account.email, calendars);
     problems.remove(_keyring);

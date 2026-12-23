@@ -29,7 +29,7 @@ class StatusLine extends StatelessWidget {
             context,
             'Google asks you to sign in to ${account.email} again.',
             action: 'Sign in',
-            onAction: () => signIn(context, repository),
+            onAction: () => signIn(context, repository, hint: account.email),
           ),
       if (repository.offline)
         _row(

@@ -37,6 +37,7 @@ void main() {
     );
     world.google.revoked.clear();
     await screen.tap('Sign in');
+    expect(world.oauth.hints, [me]);
     expect(find.textContaining('Google asks you'), findsNothing);
     expect(screen.box('lunch'), findsOneWidget);
   });

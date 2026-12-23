@@ -42,6 +42,22 @@ void main() {
     expect(screen.box('lunch'), findsOneWidget);
   });
 
+  testWidgets('it can be started to sign in to an account', (tester) async {
+    world.google.addAccount('job@x.pl');
+    world.oauth.email = 'job@x.pl';
+    final screen = Screen(tester, world);
+    await screen.start(signInAs: 'job@x.pl');
+    expect(world.oauth.hints, ['job@x.pl']);
+    expect(screen.repository.accounts.map((a) => a.email), [me, 'job@x.pl']);
+    await screen.start(signInAs: 'job@x.pl');
+    expect(world.oauth.hints, hasLength(1), reason: 'it is signed in');
+  });
+
+  test('the account to sign in to is an argument', () {
+    expect(app.accountIn(['--other', '--sign-in=job@x.pl']), 'job@x.pl');
+    expect(app.accountIn([]), isNull);
+  });
+
   testWidgets('a sign-in that fails says why, unless one tried again', (
     tester,
   ) async {

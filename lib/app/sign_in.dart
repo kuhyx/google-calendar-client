@@ -6,8 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 int _tries = 0;
 
-/// Signs in to a Google account in the browser.
-Future<void> signIn(BuildContext context, CalendarRepository repository) async {
+/// Signs in to a Google account in the browser: to [hint], or to the one the
+/// user picks there.
+Future<void> signIn(
+  BuildContext context,
+  CalendarRepository repository, {
+  String? hint,
+}) async {
   // One who closes the browser tries again; what the first try says then, some
   // minutes later, is of no interest.
   final number = ++_tries;
@@ -25,7 +30,7 @@ Future<void> signIn(BuildContext context, CalendarRepository repository) async {
       ),
     );
   try {
-    await repository.signIn(elsewhere: elsewhere);
+    await repository.signIn(elsewhere: elsewhere, hint: hint);
     messenger.clearSnackBars();
   } on ApiException catch (error) {
     if (context.mounted && number == _tries) showError(context, error.message);

@@ -81,11 +81,18 @@ class Accounts {
   /// Lets the user sign in in the browser that [open] shows. Returns the
   /// account, which replaces an older sign-in of the same one, and its
   /// calendars. [elsewhere] hears when it takes the browser of a computer.
+  /// [hint] is the account to sign in to, if that is known.
   Future<(Account, List<CalendarInfo>)> signIn(
     Future<bool> Function(Uri) open, {
     void Function()? elsewhere,
+    String? hint,
   }) async {
-    final token = await oauth.signIn(app, open, elsewhere: elsewhere);
+    final token = await oauth.signIn(
+      app,
+      open,
+      elsewhere: elsewhere,
+      hint: hint,
+    );
     final api = _api(token);
     final list = await api.calendars();
     final own = list.firstWhere((json) => json['primary'] == true);

@@ -19,7 +19,11 @@ class Screen {
   late CalendarRepository repository;
 
   /// Starts the app, as wide as a phone unless told otherwise.
-  Future<void> start({double width = 400, bool signedIn = true}) async {
+  Future<void> start({
+    double width = 400,
+    bool signedIn = true,
+    String? signInAs,
+  }) async {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = Size(width, 800);
@@ -29,6 +33,7 @@ class Screen {
     await tester.pumpWidget(
       CalendarApp(
         repository: repository,
+        signInAs: signInAs,
         openLink: (link) async {
           opened.add(link);
           return linkWorks;

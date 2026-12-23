@@ -64,7 +64,11 @@ CalendarRepository deviceRepository([Map<String, String>? environment]) {
   });
   return CalendarRepository(
     signedIn: Accounts(
-      oauth: OAuth(client: http.Client(), servers: GoogleServers(server)),
+      oauth: OAuth(
+        client: http.Client(),
+        servers: GoogleServers(server),
+        door: Platform.isAndroid ? signInPort : 0,
+      ),
       secrets: SecureStore(name('accounts')),
       app: _builtIn,
     ),

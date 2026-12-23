@@ -19,7 +19,8 @@ Future<void> main(List<String> arguments) async {
   await for (final request in server) {
     final uri = request.requestedUri;
     if (uri.queryParameters.containsKey('code_challenge')) {
-      await request.response.redirect(google.agree(uri, 'demo@example.com'));
+      final who = uri.queryParameters['login_hint'] ?? 'demo@example.com';
+      await request.response.redirect(google.agree(uri, who));
       continue;
     }
     if (!{
@@ -48,6 +49,7 @@ FakeGoogle _filled() {
   const me = 'demo@example.com';
   final google = FakeGoogle()
     ..addAccount(me)
+    ..addAccount('second@example.com')
     ..addCalendar(me, 'family', name: 'Family', color: '#0b8043')
     ..addCalendar(me, 'work', name: 'Work', color: '#f4511e')
     ..addCalendar(

@@ -23,6 +23,9 @@ class FastOAuth extends OAuth {
   /// The apps that asked.
   final apps = <OAuthClient>[];
 
+  /// The accounts the app asked for by name.
+  final hints = <String?>[];
+
   /// Whether the device has no browser.
   bool bare = false;
 
@@ -34,8 +37,10 @@ class FastOAuth extends OAuth {
     OAuthClient app,
     Future<bool> Function(Uri) open, {
     void Function()? elsewhere,
+    String? hint,
   }) async {
     apps.add(app);
+    hints.add(hint);
     if (bare) elsewhere?.call();
     final who = email;
     await wait;
