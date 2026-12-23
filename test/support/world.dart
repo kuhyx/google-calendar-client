@@ -1,0 +1,146 @@
+import 'package:google_calendar_client/core/event.dart';
+import 'package:google_calendar_client/core/text_store.dart';
+import 'package:google_calendar_client/google/calendar_api.dart';
+import 'package:google_calendar_client/google/oauth.dart';
+import 'package:google_calendar_client/sync/accounts.dart';
+import 'package:google_calendar_client/sync/calendar_repository.dart';
+import 'package:google_calendar_client/sync/draft.dart';
+import 'package:google_calendar_client/sync/local_copy.dart';
+
+import 'fake_google.dart';
+
+const me = 'me@x.pl';
+const home = 'home';
+const daily = ['RRULE:FREQ=DAILY'];
+
+/// A sign-in without a browser; [email] is who agrees.
+class FastOAuth extends OAuth {
+  /// Asks [google].
+  new(FakeGoogle google)
+    : super(client: google.client, servers: GoogleServers('http://g'));
+
+  String? email = me;
+
+  @override
+  Future<String> signIn(
+    OAuthClient app,
+    Future<bool> Function(Uri) open,
+  ) async => email == null
+      ? throw const ApiException('Google did not get your consent.')
+      : 'refresh-$email';
+}
+
+/// A store that can break.
+class ShakyStore extends MemoryStore {
+  bool broken = false;
+
+  @override
+  Future<String?> read() async =>
+      broken ? throw const ApiException('It is locked.') : await super.read();
+
+  @override
+  Future<void> write(String text) async => broken
+      ? throw const ApiException('It is full.')
+      : await super.write(text);
+}
+
+/// The app without its screens, on a made-up Google, at noon on 23 December
+/// 2026.
+class World {
+  /// An account with the calendars `me@x.pl` and `home`.
+  new() {
+    google
+      ..addAccount(me)
+      ..addCalendar(me, home, name: 'Home', color: '#0b8043');
+  }
+
+  final google = FakeGoogle();
+  final secrets = ShakyStore();
+  final cache = ShakyStore();
+  final outbox = ShakyStore();
+  late final oauth = FastOAuth(google);
+  DateTime now = DateTime(2026, 12, 23, 12);
+
+  /// The app as it is after a start.
+  Future<CalendarRepository> start({bool signedIn = true}) async {
+    if (signedIn) {
+      secrets.text ??= '{"accounts": {"$me": "refresh-$me"}}';
+    }
+    final repository = CalendarRepository(
+      signedIn: Accounts(oauth: oauth, secrets: secrets),
+      open: (_) async => true,
+      local: LocalCopy(cache: cache, outbox: outbox),
+      now: () => now,
+    );
+    await repository.load();
+    return repository;
+  }
+
+  /// Puts an event at [hour] on [day] December into my own calendar.
+  Json event(
+    String id,
+    int day,
+    int hour, {
+    String calendar = me,
+    String? title,
+    List<String>? recurrence,
+    Json more = const {},
+  }) => google.addEvent(
+    me,
+    calendar,
+    id,
+    title: title ?? id,
+    start: DateTime(2026, 12, day, hour),
+    end: DateTime(2026, 12, day, hour + 1),
+    recurrence: recurrence,
+    more: more,
+  );
+
+  /// The event as Google has it.
+  Json? at(String id, [String calendar = me]) =>
+      google.accounts[me]!.events[calendar]![id];
+}
+
+/// Short words for the events of December [from] until [to].
+List<String> shown(CalendarRepository repository, [int from = 1, int to = 32]) {
+  String two(int number) => '$number'.padLeft(2, '0');
+  String time(DateTime time) => ' ${two(time.hour)}:${two(time.minute)}';
+  return [
+    for (final event in repository.eventsIn(
+      DateTime(2026, 12, from),
+      DateTime(2026, 12, to),
+    ))
+      [
+        event.title,
+        ' ${event.start.day}',
+        if (!event.allDay) time(event.start),
+      ].join(),
+  ];
+}
+
+/// [event] with some values changed.
+Draft changed(
+  CalendarRepository repository,
+  CalEvent event, {
+  String? title,
+  DateTime? start,
+  Duration? length,
+  bool? allDay,
+  List<String>? recurrence,
+  CalendarInfo? calendar,
+}) {
+  final old = Draft.of(event, repository.calendarOf(event));
+  final from = start ?? old.start;
+  return Draft(
+    calendar: calendar ?? old.calendar,
+    start: from,
+    end: from.add(length ?? old.end.difference(old.start)),
+    title: title ?? old.title,
+    allDay: allDay ?? old.allDay,
+    recurrence: recurrence ?? old.recurrence,
+    location: old.location,
+    description: old.description,
+    colorId: old.colorId,
+    guests: old.guests,
+  );
+}

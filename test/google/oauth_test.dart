@@ -140,7 +140,7 @@ void main() {
     late Uri back;
     await oauth.signIn(app, (consent) {
       back = Uri.parse(consent.queryParameters['redirect_uri']!);
-      return await agree(consent);
+      return agree(consent);
     });
     await expectLater(http.get(back), throwsA(isA<SocketException>()));
   });
