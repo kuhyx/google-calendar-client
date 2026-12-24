@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_calendar_client/app/device.dart';
 import 'package:google_calendar_client/google/calendar_api.dart';
@@ -17,8 +18,9 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(methods, null));
   }
 
-  // First, as the next test replaces the storage for good.
   test('a locked keyring is told in words', () async {
+    // The real one: a test before this may have left a made-up one behind.
+    FlutterSecureStoragePlatform.instance = MethodChannelFlutterSecureStorage();
     const channel = 'plugins.it_nomads.com/flutter_secure_storage';
     var error = PlatformException(code: 'Libsecret', message: 'It is locked');
     answer(channel, (_) => throw error);

@@ -35,6 +35,8 @@ dependencies:
 dev_dependencies:
   fake_async: 1.3.3
   flutter_launcher_icons: 0.14.4
+  # Puts the real storage back after a test with a made-up one.
+  flutter_secure_storage_platform_interface: 2.1.1
   flutter_test:
     sdk: flutter
   very_good_analysis: 11.1.0

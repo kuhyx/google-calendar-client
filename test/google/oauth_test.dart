@@ -18,6 +18,15 @@ void main() {
   late OAuth oauth;
   final pages = <http.Response>[];
 
+  // The browser is a real one here: it reads the page of the app's own server.
+  // The widget tests' stand-in, on when all files run as one program, says 400.
+  HttpOverrides? standIn;
+  setUpAll(() {
+    standIn = HttpOverrides.current;
+    HttpOverrides.global = null;
+  });
+  tearDownAll(() => HttpOverrides.global = standIn);
+
   setUp(() {
     google = FakeGoogle()..addAccount(me);
     oauth = OAuth(client: google.client, servers: GoogleServers());
