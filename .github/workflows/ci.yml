@@ -10,14 +10,13 @@ jobs:
   check:
     name: format, analyze, test, 100 % coverage
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
+      - uses: kuhyx/utils/flutter-setup@flutter-setup-v1
         with:
           flutter-version: 3.50.3
-          channel: stable
-          cache: true
 
       - run: flutter pub get
 
