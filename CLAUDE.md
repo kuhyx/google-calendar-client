@@ -7,11 +7,12 @@ app. `README.md` says what it can do and how to register a build at Google.
 
 - run: `GCAL_SERVER=http://127.0.0.1:8099 GCAL_PROFILE=demo flutter run -d linux` (made-up Google: keep `dart run tool/demo.dart` running)
 - test: `flutter test --reporter=failures-only`
+- nightly: `tool/check.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: `flutter analyze`
 - coverage: `flutter test --coverage --reporter=failures-only`
 - coverage-gaps: `coverage-gaps coverage/lcov.info`
-- check: `tool/check.sh` (what CI runs: format, lint, tests, 100 % coverage)
+- check: `tool/check.sh` (what the night run does: format, lint, tests, 100 % coverage)
 - deploy: `git -C ~/src/google-calendar-client pull --ff-only && bash ~/src/google-calendar-client/scripts/deploy.sh` (installs the app on this PC and starts it, then puts the phone app on the app store)
 - site: `python3 ~/src/utils/site_app/publish.py --repo . --check` (the browser version; without `--check` it goes live)
 
