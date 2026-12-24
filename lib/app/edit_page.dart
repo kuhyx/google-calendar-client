@@ -299,7 +299,7 @@ class _EditPageState extends State<EditPage> {
         alignment: Alignment.topRight,
         children: [
           PlaceMap(link),
-          IconButton.filledTonal(
+          IconButton.filled(
             tooltip: 'Remove from the map',
             icon: const Icon(Icons.close),
             onPressed: () => setState(() => _link = null),

@@ -107,6 +107,7 @@ class EventBox extends StatelessWidget {
             side: declined ? BorderSide(color: color) : BorderSide.none,
           ),
           clipBehavior: Clip.antiAlias,
+          // one-look: an event block on the calendar grid, in its colour.
           child: InkWell(
             onTap: onTap,
             child: Padding(

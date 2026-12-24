@@ -160,6 +160,7 @@ class _Cell extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: Times.of(context).day(day),
+    // one-look: a day cell of the calendar grid, not a control.
     child: InkWell(
       onTap: () => onDay(day),
       onLongPress: () => onNew(day),

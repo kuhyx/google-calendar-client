@@ -116,6 +116,7 @@ class _TimeGridState extends State<TimeGrid> {
     ],
   );
 
+  // one-look: a day head of the calendar grid, not a control.
   Widget _head(BuildContext context, DateTime day) => InkWell(
     onTap: () => widget.onDay(day),
     child: Semantics(

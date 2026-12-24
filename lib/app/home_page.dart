@@ -83,13 +83,10 @@ class _HomePageState extends State<HomePage> {
       ..showSnackBar(
         SnackBar(
           content: Text(words),
-          behavior: SnackBarBehavior.floating,
           persist: false,
           duration: const Duration(seconds: 8),
           action: SnackBarAction(
             label: 'Undo',
-            // Material's own choice is the bar's color in the light theme.
-            textColor: Theme.of(context).colorScheme.onInverseSurface,
             onPressed: () => _repository.undo(group),
           ),
         ),

@@ -58,9 +58,9 @@ class StatusLine extends StatelessWidget {
     if (rows.isEmpty) return const SizedBox.shrink();
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 200),
-      child: Material(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: SingleChildScrollView(
+      child: SingleChildScrollView(
+        child: AppCard(
+          margin: const EdgeInsets.all(AppSpacing.sm),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: AppSpacing.xs,
