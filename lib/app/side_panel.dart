@@ -60,7 +60,6 @@ class SidePanel extends StatelessWidget {
             ),
             for (final calendar in repository.calendars(account))
               CheckboxListTile(
-                dense: true,
                 controlAffinity: ListTileControlAffinity.leading,
                 activeColor: Color(calendar.color),
                 side: BorderSide(color: Color(calendar.color), width: 2),

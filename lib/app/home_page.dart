@@ -212,7 +212,8 @@ class _HomePageState extends State<HomePage> {
       onPressed: _pickDay,
       child: Text(
         DateFormat(wide ? 'MMMM y' : 'MMM y').format(_day),
-        style: Theme.of(context).textTheme.titleMedium,
+        // The month is the top bar's title as well as the date picker's button.
+        style: Theme.of(context).appBarTheme.titleTextStyle,
       ),
     ),
     centerTitle: false,

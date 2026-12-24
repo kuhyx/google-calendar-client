@@ -126,7 +126,6 @@ class ScheduleView extends StatelessWidget {
               : 'Day ${daysBetween(event.start, day) + 1} of $days'
         : '${times.time(event.start)} – ${times.time(event.end)}';
     return ListTile(
-      dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       horizontalTitleGap: AppSpacing.sm,
       minLeadingWidth: 0,
