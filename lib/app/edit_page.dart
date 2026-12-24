@@ -42,6 +42,7 @@ class _EditPageState extends State<EditPage> {
   late final EventPlace _oldPlace = readPlace(_old.location);
   late final _place = TextEditingController(text: _oldPlace.name);
   late MapLink? _link = _oldPlace.link;
+  late String _placeBefore = _oldPlace.name;
   late final _text = TextEditingController(text: _oldText);
   late final _guests = TextEditingController(
     text: _old.guests.map((guest) => guest['email']).join(', '),
@@ -106,11 +107,23 @@ class _EditPageState extends State<EditPage> {
     }
   });
 
-  // A link to a map is not for reading: it becomes the map below the field.
+  // A pasted link is whole. One typed by hand is a link to some other spot
+  // before its last digit, so that waits until the field is left.
   void _placeTyped(String text) {
-    final (:name, :link) = readPlace(text);
+    final before = _placeBefore.toLowerCase();
+    _placeBefore = text;
+    final link = readPlace(text).link;
+    if (link == null) return;
+    final url = '${link.url}'.toLowerCase();
+    if (!before.contains(url.substring(0, url.length - 1))) _readLink();
+  }
+
+  // A link to a map is not for reading: it becomes the map below the field.
+  void _readLink() {
+    final (:name, :link) = readPlace(_place.text);
     if (link == null) return;
     setState(() => _link = link);
+    _placeBefore = name;
     _place.value = TextEditingValue(
       text: name,
       selection: TextSelection.collapsed(offset: name.length),
@@ -161,6 +174,7 @@ class _EditPageState extends State<EditPage> {
   );
 
   Future<void> _save() async {
+    _readLink();
     final event = widget.event;
     final draft = _draft();
     final wrong = draft.guests
@@ -267,12 +281,17 @@ class _EditPageState extends State<EditPage> {
         _newRule = true;
       }),
     ),
-    TextField(
-      controller: _place,
-      onChanged: _placeTyped,
-      decoration: const InputDecoration(
-        labelText: 'Place',
-        helperText: 'A Google Maps link becomes a map.',
+    Focus(
+      onFocusChange: (_) => _readLink(),
+      canRequestFocus: false,
+      skipTraversal: true,
+      child: TextField(
+        controller: _place,
+        onChanged: _placeTyped,
+        decoration: const InputDecoration(
+          labelText: 'Place',
+          helperText: 'A Google Maps link becomes a map.',
+        ),
       ),
     ),
     if (_link case final link?)

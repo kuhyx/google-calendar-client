@@ -172,6 +172,32 @@ void main() {
       );
     });
 
+    testWidgets('a link typed by hand waits until it is whole', (tester) async {
+      final screen = Screen(tester, world);
+      await screen.start();
+      await screen.tap('New event');
+      Future<void> byHand(String text) async {
+        for (var i = 1; i <= text.length; i++) {
+          await screen.type('Place', text.substring(0, i));
+        }
+        await tester.pumpAndSettle();
+      }
+
+      // Its first half is a link already, to a spot in the sea.
+      await byHand('Kino $_rough');
+      expect(find.byType(PlaceMap), findsNothing);
+      await screen.type('Title', 'party');
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, 'Kino'), findsOneWidget);
+      expect(find.byType(CircleLayer), findsOneWidget);
+      expect(map(tester).initialCenter, const LatLng(50.07035, 18.92154));
+
+      // Saving needs no other field first.
+      await byHand('Dom $_short');
+      await screen.tap('Save');
+      expect(only()['location'], 'Dom $_short');
+    });
+
     testWidgets('the map can be taken off', (tester) async {
       world.event('party', 23, 18, more: {'location': 'Zachodnia 47 $_long'});
       final screen = Screen(tester, world);
