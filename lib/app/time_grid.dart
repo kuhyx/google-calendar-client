@@ -278,7 +278,7 @@ class _TimeGridState extends State<TimeGrid> {
             : [
                 event.title,
                 Times.of(context).time(event.start),
-                if (event.location.isNotEmpty) event.location,
+                if (event.place.name.isNotEmpty) event.place.name,
               ].join('\n'),
         max(1, height ~/ 15),
       ),

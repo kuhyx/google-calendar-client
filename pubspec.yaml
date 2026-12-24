@@ -17,12 +17,15 @@ dependencies:
       path: design_system
   flutter:
     sdk: flutter
+  # The map with the place of an event.
+  flutter_map: 8.4.0
   # Android keystore, libsecret on Linux: refresh tokens live there.
   flutter_secure_storage: 11.2.0
   # Google keeps event descriptions as HTML.
   html: 0.15.8
   http: 1.7.0
   intl: 0.20.3
+  latlong2: 0.10.1
   # Flutter 3.50 deprecates package:flutter/material.dart; Material lives here.
   material_ui: 1.14.0
   # Where the local copy of the calendars is kept.

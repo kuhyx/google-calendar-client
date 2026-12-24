@@ -137,7 +137,7 @@ class ScheduleView extends StatelessWidget {
             : null,
       ),
       subtitle: Text(
-        [time, if (event.location.isNotEmpty) event.location].join(' · '),
+        [time, if (event.place.name.isNotEmpty) event.place.name].join(' · '),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

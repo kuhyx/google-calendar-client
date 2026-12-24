@@ -107,7 +107,14 @@ FakeGoogle _filled() {
   );
   add('work', 'Call with Bob', 2, 14.5, 1);
   add(me, 'Gym', 1, 18, 1.5, rule: 'FREQ=WEEKLY;BYDAY=TU,TH');
-  add(me, 'Dentist', 3, 8.5, 0.75, more: {'location': 'Długa 5, Kraków'});
+  add(
+    me,
+    'Dentist',
+    3,
+    8.5,
+    0.75,
+    more: {'location': 'Długa 5 https://maps.google.com/?q=50.06773,19.93775'},
+  );
   add(me, 'Concert', 4, 21, 4, more: {'colorId': '3'});
   add('family', 'Dinner at home', 6, 17, 2, rule: 'FREQ=WEEKLY;BYDAY=SU');
   add('family', 'Trip to the mountains', 4, 0, 72);

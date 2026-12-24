@@ -1,3 +1,5 @@
+import 'package:google_calendar_client/core/place.dart';
+
 /// A decoded JSON object, as Google sends it.
 typedef Json = Map<String, dynamic>;
 
@@ -145,8 +147,11 @@ class CalEvent {
   /// Whether it is part of something that repeats.
   bool get repeats => series != null || recurrence.isNotEmpty;
 
-  /// Where it is.
+  /// Where it is, as Google keeps it.
   String get location => (json['location'] ?? '') as String;
+
+  /// Where it is, to show it.
+  EventPlace get place => readPlace(location);
 
   /// The text of the event, HTML as Google keeps it.
   String get description => (json['description'] ?? '') as String;

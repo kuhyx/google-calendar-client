@@ -3,6 +3,8 @@
 Google Calendar for Linux and Android: all events of all your calendars, in a
 month, a week, a day or a list. You can add, change and remove events, also
 without a network; changes are sent when it is back. Each one can be undone.
+A Google Maps link with coordinates in the place of an event, such as
+`https://maps.google.com/?q=50.07035,18.92154`, shows as a map, not as a link.
 The app talks to Google directly, there is no server in between.
 
 ## Build

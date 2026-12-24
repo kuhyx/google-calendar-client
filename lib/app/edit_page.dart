@@ -2,9 +2,11 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:google_calendar_client/app/ask.dart';
 import 'package:google_calendar_client/app/look.dart';
+import 'package:google_calendar_client/app/place_map.dart';
 import 'package:google_calendar_client/app/repeat_field.dart';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/html_text.dart';
+import 'package:google_calendar_client/core/place.dart';
 import 'package:google_calendar_client/core/rule.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 import 'package:google_calendar_client/sync/draft.dart';
@@ -37,7 +39,9 @@ class _EditPageState extends State<EditPage> {
   late final Draft _old = widget.draft;
   late final String _oldText = htmlText(_old.description);
   late final _title = TextEditingController(text: _old.title);
-  late final _place = TextEditingController(text: _old.location);
+  late final EventPlace _oldPlace = readPlace(_old.location);
+  late final _place = TextEditingController(text: _oldPlace.name);
+  late MapLink? _link = _oldPlace.link;
   late final _text = TextEditingController(text: _oldText);
   late final _guests = TextEditingController(
     text: _old.guests.map((guest) => guest['email']).join(', '),
@@ -68,6 +72,7 @@ class _EditPageState extends State<EditPage> {
   // All that was typed, to see whether anything was.
   String _mark() => [
     for (final field in [_title, _place, _text, _guests]) field.text,
+    _link?.url,
     _calendar.id,
     _start,
     _end,
@@ -100,6 +105,17 @@ class _EditPageState extends State<EditPage> {
       _end = _at(addDays(_end, -1), 10, 0);
     }
   });
+
+  // A link to a map is not for reading: it becomes the map below the field.
+  void _placeTyped(String text) {
+    final (:name, :link) = readPlace(text);
+    if (link == null) return;
+    setState(() => _link = link);
+    _place.value = TextEditingValue(
+      text: name,
+      selection: TextSelection.collapsed(offset: name.length),
+    );
+  }
 
   Future<DateTime?> _askDay(DateTime day) => showDatePicker(
     context: context,
@@ -137,7 +153,7 @@ class _EditPageState extends State<EditPage> {
             final rule when _old.recurrence.isEmpty => ['$rule'],
             final rule => mapRules(_old.recurrence, (_) => rule),
           },
-    location: _place.text.trim(),
+    location: [_place.text.trim(), ?_link?.url].join(' ').trim(),
     // Text that was not touched keeps its formatting.
     description: _text.text == _oldText ? _old.description : _text.text.trim(),
     colorId: _color,
@@ -253,8 +269,24 @@ class _EditPageState extends State<EditPage> {
     ),
     TextField(
       controller: _place,
-      decoration: const InputDecoration(labelText: 'Place'),
+      onChanged: _placeTyped,
+      decoration: const InputDecoration(
+        labelText: 'Place',
+        helperText: 'A Google Maps link becomes a map.',
+      ),
     ),
+    if (_link case final link?)
+      Stack(
+        alignment: Alignment.topRight,
+        children: [
+          PlaceMap(link),
+          IconButton.filledTonal(
+            tooltip: 'Remove from the map',
+            icon: const Icon(Icons.close),
+            onPressed: () => setState(() => _link = null),
+          ),
+        ],
+      ),
     if (!widget.repository.signedIn.alone)
       TextField(
         controller: _guests,

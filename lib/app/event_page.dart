@@ -6,6 +6,7 @@ import 'package:google_calendar_client/app/ask.dart';
 import 'package:google_calendar_client/app/edit_page.dart';
 import 'package:google_calendar_client/app/link_text.dart';
 import 'package:google_calendar_client/app/look.dart';
+import 'package:google_calendar_client/app/place_map.dart';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/html_text.dart';
 import 'package:google_calendar_client/core/rule.dart';
@@ -61,6 +62,7 @@ class EventPage extends StatelessWidget {
 
   // Android asks which map to use; elsewhere the browser shows a free one.
   Uri get _place {
+    if (event.place.link case final link?) return link.url;
     final text = event.location;
     if (pieces(text) case [(_, final link?), ...]) return link;
     return defaultTargetPlatform == TargetPlatform.android
@@ -79,6 +81,7 @@ class EventPage extends StatelessWidget {
     final calendar = repository.calendarOf(event);
     final rule = ruleOf(event.recurrence);
     final text = htmlText(event.description);
+    final (:name, :link) = event.place;
     return Scaffold(
       appBar: AppBar(
         leading: const CloseButton(),
@@ -131,9 +134,13 @@ class EventPage extends StatelessWidget {
           if (event.location.isNotEmpty)
             ListTile(
               leading: const Icon(Icons.place_outlined),
-              title: Text(event.location),
+              title: Text(name.isEmpty ? 'On the map' : name),
+              subtitle: link != null && link.rough
+                  ? const Text('Somewhere here, tap for the spot')
+                  : null,
               onTap: () => _open(context, _place),
             ),
+          if (link != null) PlaceMap(link, onTap: () => _open(context, _place)),
           if (text.isNotEmpty)
             ListTile(
               leading: const Icon(Icons.notes),
