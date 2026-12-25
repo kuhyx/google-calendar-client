@@ -144,4 +144,18 @@ void main() {
     await screen.tap('Dec 2026');
     expect(left('27'), lessThan(left('21')));
   });
+
+  testWidgets('the bar has the shared text and menu sizes', (tester) async {
+    final screen = Screen(tester, world);
+    await screen.start();
+    final month = tester.widget<RichText>(
+      find.descendant(
+        of: find.text('Dec 2026'),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(month.text.style!.fontSize, 16);
+    final menu = find.byTooltip('View');
+    expect(tester.getSize(menu).height, kMinInteractiveDimension);
+  });
 }

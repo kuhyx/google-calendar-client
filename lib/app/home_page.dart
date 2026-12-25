@@ -210,11 +210,7 @@ class _HomePageState extends State<HomePage> {
     titleSpacing: wide ? null : 0,
     title: TextButton(
       onPressed: _pickDay,
-      child: Text(
-        DateFormat(wide ? 'MMMM y' : 'MMM y').format(_day),
-        // The month is the top bar's title as well as the date picker's button.
-        style: Theme.of(context).appBarTheme.titleTextStyle,
-      ),
+      child: Text(DateFormat(wide ? 'MMMM y' : 'MMM y').format(_day)),
     ),
     centerTitle: false,
     actions: [
@@ -254,8 +250,12 @@ class _HomePageState extends State<HomePage> {
             for (final view in CalendarView.values)
               PopupMenuItem(value: view, child: Text(view.label)),
           ],
-          child: Row(
-            children: [Text(_view.label), const Icon(Icons.arrow_drop_down)],
+          // As tall as every button: the whole of it opens the menu.
+          child: SizedBox(
+            height: kMinInteractiveDimension,
+            child: Row(
+              children: [Text(_view.label), const Icon(Icons.arrow_drop_down)],
+            ),
           ),
         ),
       const SizedBox(width: AppSpacing.md),
