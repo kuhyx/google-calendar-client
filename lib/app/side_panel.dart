@@ -31,8 +31,7 @@ class SidePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final readAt = repository.readAt;
     final times = Times.of(context);
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
+    return AppPanel(
       child: ListView(
         children: [
           for (final account in repository.accounts) ...[

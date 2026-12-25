@@ -9,24 +9,23 @@ typedef Done = (String words, int group);
 Future<Scope?> askScope(BuildContext context, String verb, {bool one = true}) =>
     showDialog<Scope>(
       context: context,
-      builder: (context) => SimpleDialog(
+      builder: (context) => AlertDialog(
         title: Text('$verb a repeating event'),
-        children: [
-          for (final (scope, words) in const [
-            (Scope.one, 'Only this day'),
-            (Scope.following, 'This day and all after it'),
-            (Scope.all, 'All days'),
-          ])
-            if (one || scope != Scope.one)
-              SimpleDialogOption(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 14,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (scope, words) in const [
+              (Scope.one, 'Only this day'),
+              (Scope.following, 'This day and all after it'),
+              (Scope.all, 'All days'),
+            ])
+              if (one || scope != Scope.one)
+                ListTile(
+                  title: Text(words),
+                  onTap: () => Navigator.of(context).pop(scope),
                 ),
-                onPressed: () => Navigator.of(context).pop(scope),
-                child: Text(words),
-              ),
-        ],
+          ],
+        ),
       ),
     );
 

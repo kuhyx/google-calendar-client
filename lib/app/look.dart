@@ -59,7 +59,7 @@ class Times {
 Color colorOf(CalendarRepository repository, CalEvent event) =>
     Color(eventColors[event.colorId]?.$2 ?? repository.calendarOf(event).color);
 
-/// An event as a coloured box with its name.
+/// An event as a box with its name, marked with its colour.
 class EventBox extends StatelessWidget {
   /// Shows [text], which tells about [event].
   const new({
@@ -88,53 +88,41 @@ class EventBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = colorOf(repository, event);
     final declined = event.declined;
-    final onColor =
-        ThemeData.estimateBrightnessForColor(color) == Brightness.dark
-        ? Colors.white
-        : AppPalette.ink;
+    // The calendar's colour is the line at the start.
+    final words = AppQuote(
+      color: colorOf(repository, event),
+      child: SizedBox(
+        width: double.infinity,
+        child: Text(
+          text,
+          maxLines: lines,
+          overflow: TextOverflow.clip,
+          softWrap: lines > 1,
+          style: TextStyle(
+            fontSize: AppTextSize.caption,
+            height: 1.2,
+            decoration: declined ? TextDecoration.lineThrough : null,
+          ),
+        ),
+      ),
+    );
     return Semantics(
       button: true,
       label: '${event.title}, ${Times.of(context).when(event)}',
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.all(0.5),
-        child: Material(
-          color: declined ? Colors.transparent : color,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.xs),
-            side: declined ? BorderSide(color: color) : BorderSide.none,
-          ),
-          clipBehavior: Clip.antiAlias,
-          // one-look: an event block on the calendar grid, in its colour.
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-              child: Text(
-                text,
-                maxLines: lines,
-                overflow: TextOverflow.clip,
-                softWrap: lines > 1,
-                style: TextStyle(
-                  fontSize: AppTextSize.caption,
-                  height: 1.2,
-                  color: declined
-                      ? Theme.of(context).colorScheme.onSurface
-                      : onColor,
-                  decoration: declined ? TextDecoration.lineThrough : null,
-                ),
-              ),
-            ),
-          ),
-        ),
+        // A declined event has no fill of its own.
+        child: declined
+            ? AppTap(onTap: onTap, child: words)
+            : AppCard(onTap: onTap, padding: EdgeInsets.zero, child: words),
       ),
     );
   }
 }
 
-/// The number of a day, with a disc around today's.
+/// The number of a day, with a line around today's.
 class DayNumber extends StatelessWidget {
   /// Shows the number of [day].
   const new({
@@ -151,36 +139,17 @@ class DayNumber extends StatelessWidget {
   /// Whether it is today.
   final bool today;
 
-  /// The width of the disc.
+  /// The width of the cell.
   final double size;
 
   /// Whether it is of another month.
   final bool faded;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: today
-          ? BoxDecoration(color: colors.primary, shape: BoxShape.circle)
-          : null,
-      child: Text(
-        '${day.day}',
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(
-          fontSize: size / 2,
-          color: today
-              ? colors.onPrimary
-              : faded
-              ? colors.onSurfaceVariant
-              : colors.onSurface,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: AppDayCell('${day.day}', onTap: null, today: today, muted: faded),
+  );
 }
 
 /// Opens [page]: over everything on a phone, in a window of its own where there
@@ -197,9 +166,10 @@ Future<T?> showPanel<T>(BuildContext context, Widget page) {
   return isWide(context)
       ? showDialog<T>(
           context: context,
-          builder: (_) => Dialog(
+          builder: (_) => AlertDialog(
             clipBehavior: Clip.antiAlias,
-            child: SizedBox(width: 560, height: 720, child: panel),
+            contentPadding: EdgeInsets.zero,
+            content: SizedBox(width: 560, height: 720, child: panel),
           ),
         )
       : navigator.push(MaterialPageRoute<T>(builder: (_) => panel));

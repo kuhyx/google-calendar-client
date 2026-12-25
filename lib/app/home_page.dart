@@ -78,19 +78,11 @@ class _HomePageState extends State<HomePage> {
   void _told(Done? done) {
     if (done == null || !mounted) return;
     final (words, group) = done;
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(words),
-          persist: false,
-          duration: const Duration(seconds: 8),
-          action: SnackBarAction(
-            label: 'Undo',
-            onPressed: () => _repository.undo(group),
-          ),
-        ),
-      );
+    showToast(
+      context,
+      words,
+      action: (label: 'Undo', onPressed: () => _repository.undo(group)),
+    );
   }
 
   Future<void> _open(CalEvent event) async => _told(

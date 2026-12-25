@@ -100,6 +100,24 @@ void main() {
     expect(find.textContaining('scripts/sign_in_phone.sh'), findsNothing);
   });
 
+  testWidgets('the words about having no browser can be closed', (
+    tester,
+  ) async {
+    final screen = Screen(tester, world);
+    await screen.start(signedIn: false);
+    final agreed = Completer<void>();
+    world.oauth
+      ..bare = true
+      ..wait = agreed.future;
+    await screen.tap('Sign in with Google');
+    await screen.tap('Close');
+    expect(find.textContaining('scripts/sign_in_phone.sh'), findsNothing);
+    expect(find.byType(WelcomePage), findsOneWidget);
+    agreed.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(HomePage), findsOneWidget);
+  });
+
   testWidgets('a build of ones own asks for its registration', (tester) async {
     world.app = (id: '', secret: '');
     final screen = Screen(tester, world);
@@ -154,7 +172,7 @@ void main() {
         matching: find.byType(RichText),
       ),
     );
-    expect(month.text.style!.fontSize, 16);
+    expect(month.text.style!.fontSize, 14);
     final menu = find.byTooltip('View');
     expect(tester.getSize(menu).height, kMinInteractiveDimension);
   });

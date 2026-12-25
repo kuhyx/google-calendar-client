@@ -68,7 +68,7 @@ class MonthView extends StatelessWidget {
   }
 
   Widget _week(BuildContext context, DateTime from) {
-    final line = BorderSide(color: Theme.of(context).colorScheme.outline);
+    final line = Theme.of(context).colorScheme.outline;
     final events = repository.eventsIn(from, addDays(from, 7));
     final all = bars(events, from, 7);
     final height = rowHeight(context);
@@ -103,13 +103,23 @@ class MonthView extends StatelessWidget {
                   today: today,
                   faded: addDays(from, i).month != day.month,
                   more: hidden(i),
-                  border: Border(
-                    top: line,
-                    left: i == 0 ? BorderSide.none : line,
-                  ),
                   onDay: onDay,
                   onNew: onNew,
                 ),
+              ),
+            // The lines of the grid: above the week and between its days.
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: Divider(height: 1, color: line),
+            ),
+            for (var i = 1; i < 7; i++)
+              Positioned(
+                left: i * width,
+                top: 0,
+                bottom: 0,
+                child: VerticalDivider(width: 1, color: line),
               ),
             for (final bar in all.where(fits))
               Positioned(
@@ -143,7 +153,6 @@ class _Cell extends StatelessWidget {
     required this.today,
     required this.faded,
     required this.more,
-    required this.border,
     required this.onDay,
     required this.onNew,
   });
@@ -152,40 +161,32 @@ class _Cell extends StatelessWidget {
   final DateTime today;
   final bool faded;
   final int more;
-  final Border border;
   final OnDay onDay;
   final OnDay onNew;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
+  Widget build(BuildContext context) => AppTap(
     label: Times.of(context).day(day),
-    // one-look: a day cell of the calendar grid, not a control.
-    child: InkWell(
-      onTap: () => onDay(day),
-      onLongPress: () => onNew(day),
-      child: DecoratedBox(
-        decoration: BoxDecoration(border: border),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: DayNumber(day: day, today: day == today, faded: faded),
-            ),
-            if (more > 0)
-              Flexible(
-                child: Text(
-                  '+$more',
-                  style: const TextStyle(
-                    fontSize: AppTextSize.caption,
-                    height: 1.2,
-                  ),
-                ),
-              ),
-          ],
+    onTap: () => onDay(day),
+    onLongPress: () => onNew(day),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: DayNumber(day: day, today: day == today, faded: faded),
         ),
-      ),
+        if (more > 0)
+          Flexible(
+            child: Text(
+              '+$more',
+              style: const TextStyle(
+                fontSize: AppTextSize.caption,
+                height: 1.2,
+              ),
+            ),
+          ),
+      ],
     ),
   );
 }

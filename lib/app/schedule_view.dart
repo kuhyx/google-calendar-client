@@ -80,8 +80,7 @@ class ScheduleView extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // one-look: the day column of the schedule, not a control.
-            InkWell(
+            AppTap(
               onTap: () => onDay(day),
               child: SizedBox(
                 width: 64,

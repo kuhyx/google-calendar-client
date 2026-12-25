@@ -116,13 +116,10 @@ class _TimeGridState extends State<TimeGrid> {
     ],
   );
 
-  // one-look: a day head of the calendar grid, not a control.
-  Widget _head(BuildContext context, DateTime day) => InkWell(
+  Widget _head(BuildContext context, DateTime day) => AppTap(
+    label: Times.of(context).day(day),
     onTap: () => widget.onDay(day),
-    child: Semantics(
-      button: true,
-      label: Times.of(context).day(day),
-      excludeSemantics: true,
+    child: ExcludeSemantics(
       child: Column(
         children: [
           Text(
@@ -221,37 +218,39 @@ class _TimeGridState extends State<TimeGrid> {
         final half = tap.localPosition.dy ~/ (_hour / 2);
         widget.onNew(DateTime(day.year, day.month, day.day, 0, half * 30));
       },
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(left: BorderSide(color: colors.outline)),
-        ),
-        child: LayoutBuilder(
-          builder: (context, size) => Stack(
-            children: [
-              for (var hour = 1; hour < 24; hour++)
-                Positioned(
-                  top: hour * _hour,
-                  left: 0,
-                  right: 0,
-                  child: Divider(height: 1, color: colors.outline),
-                ),
-              for (final (:event, :column, :columns) in placed)
-                _placed(day, next, event, size.maxWidth / columns, column),
-              if (day == dayOf(now))
-                Positioned(
-                  top: _y(now) - 1,
-                  left: 0,
-                  right: 0,
-                  child: IgnorePointer(
-                    child: Container(
-                      key: const Key('now'),
-                      height: 2,
-                      color: colors.error,
-                    ),
+      child: LayoutBuilder(
+        builder: (context, size) => Stack(
+          children: [
+            for (var hour = 1; hour < 24; hour++)
+              Positioned(
+                top: hour * _hour,
+                left: 0,
+                right: 0,
+                child: Divider(height: 1, color: colors.outline),
+              ),
+            for (final (:event, :column, :columns) in placed)
+              _placed(day, next, event, size.maxWidth / columns, column),
+            if (day == dayOf(now))
+              Positioned(
+                top: _y(now) - 1,
+                left: 0,
+                right: 0,
+                child: IgnorePointer(
+                  child: Container(
+                    key: const Key('now'),
+                    height: 2,
+                    color: colors.error,
                   ),
                 ),
-            ],
-          ),
+              ),
+            // The line between this day and the one before.
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: VerticalDivider(width: 1, color: colors.outline),
+            ),
+          ],
         ),
       ),
     );

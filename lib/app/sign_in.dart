@@ -18,22 +18,44 @@ Future<void> signIn(
   final number = ++_tries;
   final messenger = ScaffoldMessenger.of(context);
   showToast(context, 'Go on in the browser.');
-  void elsewhere() => messenger
-    ..clearSnackBars()
-    ..showSnackBar(
-      const SnackBar(
-        content: Text(
+  final navigator = Navigator.of(context, rootNavigator: true);
+  // Stays up until the sign-in ends: it takes minutes to do what it says.
+  DialogRoute<void>? help;
+  void close() {
+    final route = help;
+    if (route != null && route.isActive) {
+      navigator.removeRoute(route);
+    }
+  }
+
+  void elsewhere() {
+    if (!context.mounted) return;
+    close();
+    final route = help = DialogRoute<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: const Text(
           'No browser here. Connect this device to a computer and run '
           'scripts/sign_in_phone.sh there: it opens the page of Google.',
         ),
-        duration: Duration(minutes: 30),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
+    navigator.push(route);
+  }
+
   try {
     await repository.signIn(elsewhere: elsewhere, hint: hint);
     messenger.clearSnackBars();
   } on ApiException catch (error) {
     if (context.mounted && number == _tries) showError(context, error.message);
+  } finally {
+    close();
   }
 }
 
