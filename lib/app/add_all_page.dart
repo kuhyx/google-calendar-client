@@ -1,0 +1,83 @@
+import 'package:design_system/design_system.dart';
+import 'package:google_calendar_client/app/ask.dart';
+import 'package:google_calendar_client/app/calendar_field.dart';
+import 'package:google_calendar_client/app/look.dart';
+import 'package:google_calendar_client/core/event.dart';
+import 'package:google_calendar_client/core/handed.dart';
+import 'package:google_calendar_client/core/place.dart';
+import 'package:google_calendar_client/sync/calendar_repository.dart';
+import 'package:google_calendar_client/sync/draft.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Adds several events that another app handed over. Closes with a [Done]
+/// when it did.
+class AddAllPage extends StatefulWidget {
+  /// Shows [events], to go to [calendar] unless the user chooses another.
+  const new({
+    required this.repository,
+    required this.events,
+    required this.calendar,
+    super.key,
+  });
+
+  /// Takes the events.
+  final CalendarRepository repository;
+
+  /// What the other app wants to add.
+  final List<Handed> events;
+
+  /// The calendar that is chosen at first.
+  final CalendarInfo calendar;
+
+  @override
+  State<AddAllPage> createState() => _AddAllPageState();
+}
+
+class _AddAllPageState extends State<AddAllPage> {
+  late CalendarInfo _calendar = widget.calendar;
+
+  int get _count => widget.events.length;
+
+  void _add() => Navigator.of(context).pop((
+    '$_count events added',
+    widget.repository.addAll([
+      for (final event in widget.events) Draft.handed(event, _calendar),
+    ]),
+  ));
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      leading: const CloseButton(),
+      title: Text('Add $_count events'),
+      actions: [
+        FilledButton(onPressed: _add, child: const Text('Add all')),
+        const SizedBox(width: AppSpacing.md),
+      ],
+    ),
+    body: ListView(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      children: [
+        CalendarField(
+          value: _calendar,
+          choices: widget.repository.writable,
+          onChanged: (calendar) => setState(() => _calendar = calendar),
+        ),
+        for (final event in widget.events)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(event.title.isEmpty ? '(No title)' : event.title),
+            subtitle: Text(_about(event)),
+          ),
+      ],
+    ),
+  );
+
+  String _about(Handed event) {
+    final place = readPlace(event.location).name;
+    return [
+      Times.of(context).span(event.start, event.end, allDay: event.allDay),
+      if (place.isNotEmpty) place,
+    ].join('\n');
+  }
+}

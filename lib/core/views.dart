@@ -68,9 +68,12 @@ enum CalendarView {
 typedef Bar = ({CalEvent event, int row, int first, int last});
 
 /// The last day that [event] takes a part of.
-DateTime lastDayOf(CalEvent event) => event.end.isAfter(event.start)
-    ? dayOf(event.end.subtract(const Duration(microseconds: 1)))
-    : dayOf(event.start);
+DateTime lastDayOf(CalEvent event) => lastDay(event.start, event.end);
+
+/// The last day that something from [start] to [end] takes a part of.
+DateTime lastDay(DateTime start, DateTime end) => end.isAfter(start)
+    ? dayOf(end.subtract(const Duration(microseconds: 1)))
+    : dayOf(start);
 
 /// Puts [events] into rows under the [days] days that start with [from]. An
 /// event that ends in the night after it started stands on its first day only.

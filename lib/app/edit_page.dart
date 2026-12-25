@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:google_calendar_client/app/ask.dart';
+import 'package:google_calendar_client/app/calendar_field.dart';
 import 'package:google_calendar_client/app/look.dart';
 import 'package:google_calendar_client/app/place_map.dart';
 import 'package:google_calendar_client/app/repeat_field.dart';
@@ -253,7 +254,8 @@ class _EditPageState extends State<EditPage> {
   List<Widget> _fields(BuildContext context) => [
     TextField(
       controller: _title,
-      autofocus: widget.event == null,
+      // What another app filled in is read first, without a keyboard over it.
+      autofocus: widget.event == null && _old.title.isEmpty,
       textCapitalization: TextCapitalization.sentences,
       decoration: const InputDecoration(labelText: 'Title'),
     ),
@@ -359,46 +361,17 @@ class _EditPageState extends State<EditPage> {
     );
   }
 
-  Widget _calendars() {
-    final choices = [
-      if (!widget.repository.writable.any(_isChosen)) _calendar,
-      ...widget.repository.writable.where(
-        // Google moves events between calendars of one account only.
-        (other) =>
-            widget.event == null || other.account == widget.event!.account,
-      ),
-    ];
-    return AppMenuField<CalendarInfo>(
-      initialValue: choices.firstWhere(_isChosen),
-      decoration: InputDecoration(
-        labelText: 'Calendar',
-        helperText: _repeats
-            ? 'A repeating event stays in its calendar.'
-            : null,
-      ),
-      items: [
-        for (final calendar in choices)
-          DropdownMenuItem(
-            value: calendar,
-            child: Row(
-              spacing: AppSpacing.sm,
-              children: [
-                Icon(Icons.circle, size: 12, color: Color(calendar.color)),
-                Expanded(
-                  child: Text(calendar.name, overflow: TextOverflow.ellipsis),
-                ),
-              ],
-            ),
-          ),
-      ],
-      onChanged: _repeats
-          ? null
-          : (calendar) => setState(() => _calendar = calendar!),
-    );
-  }
-
-  bool _isChosen(CalendarInfo other) =>
-      other.id == _calendar.id && other.account == _calendar.account;
+  Widget _calendars() => CalendarField(
+    value: _calendar,
+    choices: widget.repository.writable.where(
+      // Google moves events between calendars of one account only.
+      (other) => widget.event == null || other.account == widget.event!.account,
+    ),
+    helper: _repeats ? 'A repeating event stays in its calendar.' : null,
+    onChanged: _repeats
+        ? null
+        : (calendar) => setState(() => _calendar = calendar),
+  );
 
   Widget _colors(BuildContext context) => Wrap(
     children: [

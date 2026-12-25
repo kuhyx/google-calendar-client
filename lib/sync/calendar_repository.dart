@@ -243,6 +243,10 @@ class CalendarRepository extends ChangeNotifier {
   int add(Draft draft, {required bool tellGuests}) =>
       _do(adding(draft, tellGuests: tellGuests));
 
+  /// Adds all [drafts] as one change. The number it returns is for [undo].
+  int addAll(List<Draft> drafts) =>
+      _do([for (final draft in drafts) ...adding(draft, tellGuests: false)]);
+
   /// Changes [event] to [draft]. The number it returns is for [undo].
   int edit(
     CalEvent event,

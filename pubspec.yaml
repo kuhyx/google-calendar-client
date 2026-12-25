@@ -1,7 +1,7 @@
 name: google_calendar_client
 description: "Google Calendar on Linux and Android: see, add, change and remove events, also offline."
 publish_to: 'none'
-version: 0.1.6+7
+version: 0.1.7+8
 
 environment:
   sdk: ^3.14.3

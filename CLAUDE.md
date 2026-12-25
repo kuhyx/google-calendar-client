@@ -25,6 +25,11 @@ app. `README.md` says what it can do and how to register a build at Google.
   laid over it.
 - `lib/app/` and `lib/main.dart`: the screens. `device.dart` ties them to the
   keyring, the files and the browser of the device.
+- Events other Android apps hand over: `AddEventsActivity.kt` turns the intent
+  (`INSERT`, or `ADD_EVENTS` with a JSON list) into JSON for `MainActivity.kt`,
+  `lib/core/handed.dart` reads it, and the home page opens `edit_page.dart` for one
+  event or `add_all_page.dart` for more. OSM Transit (osm-transit-planner,
+  `lib/core/calendar.dart`) sends its trips so: change both together.
 - `lib/cli/` and `bin/calendar.dart`: the command `calendar`, without Flutter. It
   reads the app's sign-ins from the keyring, sends changes straight to Google
   and never touches the app's files.

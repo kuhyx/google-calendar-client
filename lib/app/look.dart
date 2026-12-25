@@ -40,18 +40,21 @@ class Times {
   String day(DateTime day) => _day.format(day);
 
   /// When [event] is, with its day.
-  String when(CalEvent event) {
-    final last = lastDayOf(event);
-    final oneDay = dayOf(event.start) == last;
-    final start = oneDay || event.start.year != last.year
-        ? day(event.start)
-        : _short.format(event.start);
-    if (event.allDay) return oneDay ? start : '$start – ${day(last)}';
-    if (event.start == event.end) return '$start, ${time(event.start)}';
+  String when(CalEvent event) =>
+      span(event.start, event.end, allDay: event.allDay);
+
+  /// From [from] to [to], with the day.
+  String span(DateTime from, DateTime to, {required bool allDay}) {
+    final last = lastDay(from, to);
+    final oneDay = dayOf(from) == last;
+    final start = oneDay || from.year != last.year
+        ? day(from)
+        : _short.format(from);
+    if (allDay) return oneDay ? start : '$start – ${day(last)}';
+    if (from == to) return '$start, ${time(from)}';
     return oneDay
-        ? '$start, ${time(event.start)} – ${time(event.end)}'
-        : '$start, ${time(event.start)} – ${day(event.end)}, '
-              '${time(event.end)}';
+        ? '$start, ${time(from)} – ${time(to)}'
+        : '$start, ${time(from)} – ${day(to)}, ${time(to)}';
   }
 }
 

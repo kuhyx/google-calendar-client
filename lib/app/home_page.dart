@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
+import 'package:google_calendar_client/app/add_all_page.dart';
 import 'package:google_calendar_client/app/ask.dart';
 import 'package:google_calendar_client/app/edit_page.dart';
 import 'package:google_calendar_client/app/event_page.dart';
@@ -12,6 +15,7 @@ import 'package:google_calendar_client/app/side_panel.dart';
 import 'package:google_calendar_client/app/status_line.dart';
 import 'package:google_calendar_client/app/time_grid.dart';
 import 'package:google_calendar_client/core/event.dart';
+import 'package:google_calendar_client/core/handed.dart';
 import 'package:google_calendar_client/core/views.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 import 'package:google_calendar_client/sync/draft.dart';
@@ -45,6 +49,23 @@ class _HomePageState extends State<HomePage> {
 
   // Where the user was before a tap on a day led to it.
   (CalendarView, DateTime)? _before;
+
+  // Android keeps what other apps hand over until it is taken here.
+  static const _handed = OptionalMethodChannel('google_calendar_client/handed');
+
+  @override
+  void initState() {
+    super.initState();
+    // Answered at once: the page it opens may stay open for long.
+    _handed.setMethodCallHandler((_) async => unawaited(_takeHanded()));
+    unawaited(_takeHanded());
+  }
+
+  @override
+  void dispose() {
+    _handed.setMethodCallHandler(null);
+    super.dispose();
+  }
 
   void _show(CalendarView view, DateTime day, {bool forth = false}) {
     setState(() {
@@ -96,12 +117,48 @@ class _HomePageState extends State<HomePage> {
     ),
   );
 
-  Future<void> _new(DateTime start) async {
+  // Where new events go unless the user chooses; says so when there is none.
+  CalendarInfo? _target() {
     final calendar = _repository.writable.firstOrNull;
     if (calendar == null) {
       showError(context, 'You have no calendar that you may write to.');
+    }
+    return calendar;
+  }
+
+  Future<void> _takeHanded() async {
+    final text = await _handed.invokeMethod<String>('take');
+    if (text == null || !mounted) return;
+    final List<Handed> events;
+    try {
+      events = readHanded(text, _repository.now());
+    } on FormatException {
+      showError(context, 'The other app sent events that cannot be read.');
       return;
     }
+    final calendar = _target();
+    if (events.isEmpty || calendar == null) return;
+    _show(_view, events.first.start);
+    _told(
+      await showPanel<Done>(
+        context,
+        events.length == 1
+            ? EditPage(
+                repository: _repository,
+                draft: Draft.handed(events.single, calendar),
+              )
+            : AddAllPage(
+                repository: _repository,
+                events: events,
+                calendar: calendar,
+              ),
+      ),
+    );
+  }
+
+  Future<void> _new(DateTime start) async {
+    final calendar = _target();
+    if (calendar == null) return;
     final draft = Draft(
       calendar: calendar,
       start: start,

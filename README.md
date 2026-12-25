@@ -34,6 +34,22 @@ Google's page for that account. While the phone waits for a computer, it also
 takes a sign-in of the same registration: `POST /` with `state` and
 `refresh_token` (`OAuth.signIn` in `lib/google/oauth.dart`).
 
+## Events from other apps
+
+On Android the app is one of those that open when another app adds an event
+(`Intent.ACTION_INSERT` on `CalendarContract.Events`): the form comes up filled
+in. Several events at once go in one intent with the action
+`com.kuhy.google_calendar_client.ADD_EVENTS` and the text extra `events`, a JSON
+list. You see them all, pick the calendar and add them with one tap.
+
+```json
+[{"title": "Walk", "start": 1798225200000, "end": 1798227300000,
+  "location": "Home", "description": "2 km"}]
+```
+
+Times are milliseconds since 1970. `allDay` and `rule` (`FREQ=WEEKLY`) may be
+there too.
+
 ## Without a screen
 
 `calendar` does it from a terminal or a script, on a PC where the app is signed

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:google_calendar_client/core/event.dart';
+import 'package:google_calendar_client/core/handed.dart';
 import 'package:google_calendar_client/sync/change.dart';
 import 'package:google_calendar_client/sync/shift.dart';
 
@@ -45,6 +46,18 @@ class Draft {
     description: event.description,
     colorId: event.colorId,
     guests: event.guests,
+  );
+
+  /// What another app asks to add, in [calendar].
+  factory handed(Handed event, CalendarInfo calendar) => Draft(
+    calendar: calendar,
+    start: event.start,
+    end: event.end,
+    title: event.title,
+    allDay: event.allDay,
+    recurrence: event.recurrence,
+    location: event.location,
+    description: event.description,
   );
 
   /// The calendar it is in.
