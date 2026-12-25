@@ -52,10 +52,9 @@ class RepeatField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.sm,
       children: [
-        DropdownButtonFormField<String>(
+        AppMenuField<String>(
           key: ValueKey('$now'),
           initialValue: '${now ?? ''}',
-          isExpanded: true,
           decoration: const InputDecoration(labelText: 'Repeat'),
           items: [
             for (final MapEntry(:key, :value) in choices.entries)

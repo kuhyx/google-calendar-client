@@ -368,9 +368,8 @@ class _EditPageState extends State<EditPage> {
             widget.event == null || other.account == widget.event!.account,
       ),
     ];
-    return DropdownButtonFormField<CalendarInfo>(
+    return AppMenuField<CalendarInfo>(
       initialValue: choices.firstWhere(_isChosen),
-      isExpanded: true,
       decoration: InputDecoration(
         labelText: 'Calendar',
         helperText: _repeats
