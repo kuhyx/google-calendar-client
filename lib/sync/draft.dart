@@ -30,6 +30,7 @@ class Draft {
     this.description = '',
     this.colorId,
     this.guests = const [],
+    this.reminders,
   });
 
   /// What [event] of [calendar] is now.
@@ -76,6 +77,9 @@ class Draft {
   /// Who is invited, as Google writes attendees.
   final List<Json> guests;
 
+  /// The new reminders, as Google names them; null leaves them as they are.
+  final Json? reminders;
+
   /// The fields in which this differs from [old], as Google names them.
   Json _fields(Draft old, String? zone) => {
     if (title != old.title) 'summary': _orNull(title),
@@ -89,6 +93,7 @@ class Draft {
     },
     if (recurrence.join() != old.recurrence.join())
       'recurrence': recurrence.isEmpty ? null : recurrence,
+    'reminders': ?reminders,
   };
 
   bool _sameTime(Draft old) =>

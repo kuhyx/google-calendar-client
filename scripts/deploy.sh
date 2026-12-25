@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # ============================================================================
-# Install google-calendar-client for real on this PC (app, launcher entry) and
-# check that it starts; put the phone app on kuhy's app store.
+# Install google-calendar-client for real on this PC (app, launcher entry, the
+# command `calendar`) and check that both start; put the phone app on kuhy's app store.
 #
 #   scripts/deploy.sh [pc|phone]      both when nothing is given
 #
@@ -19,6 +19,7 @@ set -euo pipefail
 
 readonly REPO="${GCAL_REPO:-$HOME/src/google-calendar-client}"
 readonly DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+readonly BIN="$HOME/.local/bin"
 readonly NAME=google-calendar-client
 readonly PACKAGE=com.kuhy.google_calendar_client
 readonly APP_DIR="$DATA/$NAME"
@@ -49,9 +50,12 @@ write_defines() {
 install_pc() {
     local size
     flutter build linux --release --dart-define-from-file="$DEFINES"
-    mkdir -p "$APP_DIR" "$DATA/applications"
+    dart build cli --target bin/calendar.dart --output build/cli
+    mkdir -p "$APP_DIR" "$DATA/applications" "$BIN"
     # rsync replaces files by renaming, so a running app keeps its old ones.
     rsync -a --delete build/linux/x64/release/bundle/ "$APP_DIR/app/"
+    rsync -a --delete build/cli/bundle/ "$APP_DIR/cli/"
+    ln -sfn "$APP_DIR/cli/bin/calendar" "$BIN/calendar"
     for size in 16 24 32 48 64 128 256 512; do
         install -Dm644 "linux/icons/$size/$NAME.png" \
             "$DATA/icons/hicolor/${size}x${size}/apps/$NAME.png"
@@ -70,6 +74,7 @@ check_pc() {
         >/dev/null 2>&1 || code=$?
     # 124: still running when the time was up.
     [[ $code -eq 124 ]] || die "the app stopped by itself (exit $code)"
+    "$BIN/calendar" help >/dev/null || die "the command calendar does not start"
     echo "deploy: PC runs $(git rev-parse --short HEAD)"
 }
 

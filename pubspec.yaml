@@ -7,6 +7,8 @@ environment:
   sdk: ^3.14.3
 
 dependencies:
+  # The command line.
+  args: 2.7.0
   # PKCE challenge of the sign-in.
   crypto: 3.0.7
   # The shared look of kuhy's apps.

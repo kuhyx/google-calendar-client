@@ -34,6 +34,23 @@ Google's page for that account. While the phone waits for a computer, it also
 takes a sign-in of the same registration: `POST /` with `state` and
 `refresh_token` (`OAuth.signIn` in `lib/google/oauth.dart`).
 
+## Without a screen
+
+`calendar` does it from a terminal or a script, on a PC where the app is signed
+in. It asks Google itself, so the app may be open or closed.
+
+```sh
+calendar list --from 2026-12-28 --to 2026-12-31
+calendar add "Call mum" --at "2026-12-28 18:00" --minutes 15 --popup 0 --mail 60
+calendar change ID --at "2026-12-29 18:00"
+calendar delete ID
+```
+
+`calendar list` ends each line with the ID. `--json` before the command prints
+what Google says, and `calendar help add` shows all options. Guests get no
+email about a change. `scripts/deploy.sh pc` installs it; to only build it:
+`dart build cli --target bin/calendar.dart`. It needs `secret-tool` (libsecret).
+
 ## Try it without Google
 
 In the browser: <https://kuhy.duckdns.org/apps/calendar/>. It starts with
@@ -46,7 +63,8 @@ GCAL_SERVER=http://127.0.0.1:8099 GCAL_PROFILE=demo flutter run -d linux
 
 ## Not in it
 
-Reminders, answering invitations, tasks, and moving events by dragging.
+Showing reminders (Google's own app and email do that), answering invitations,
+tasks, and moving events by dragging.
 
 ## License
 

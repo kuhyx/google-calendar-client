@@ -25,6 +25,9 @@ app. `README.md` says what it can do and how to register a build at Google.
   laid over it.
 - `lib/app/` and `lib/main.dart`: the screens. `device.dart` ties them to the
   keyring, the files and the browser of the device.
+- `lib/cli/` and `bin/calendar.dart`: the command `calendar`, without Flutter. It
+  reads the app's sign-ins from the keyring, sends changes straight to Google
+  and never touches the app's files.
 - `lib/site/`: the version for a web page (`SITE_APP`). `made_up_google.dart` is
   a Google in memory, also for the tests; `site.dart` keeps it in the browser.
 - `test/support/`: `world.dart` is the app on the made-up Google without
@@ -35,8 +38,9 @@ app. `README.md` says what it can do and how to register a build at Google.
 
 - Write the failing check first, then the code. Commit with a `Todo: 336802d9` trailer.
 - Line coverage stays at 100 %. No ignore comments to get there.
-- Every change is saved on the device first and sent from the outbox.
+- Every change in the app is saved on the device first and sent from the outbox.
 - Tests never talk to Google. Set `GCAL_PROFILE` and `GCAL_SERVER` when you run
-  the app yourself: without them you are in the owner's real calendars.
+  the app yourself: without them you are in the owner's real calendars. The same goes
+  for `calendar`.
 - Material widgets come from `package:material_ui`, not `flutter/material.dart`.
 - Never log or print tokens or the client secret.
