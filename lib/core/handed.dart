@@ -8,6 +8,7 @@ class Handed {
   const new({
     required this.start,
     required this.end,
+    this.id = '',
     this.title = '',
     this.allDay = false,
     this.location = '',
@@ -34,6 +35,7 @@ class Handed {
     final start = time('start') ?? (allDay ? dayOf(now) : hour);
     final end = time('end');
     return Handed(
+      id: value<String>('id') ?? '',
       title: value<String>('title') ?? '',
       allDay: allDay,
       start: start,
@@ -47,6 +49,9 @@ class Handed {
       recurrence: [if (value<String>('rule') case final rule?) 'RRULE:$rule'],
     );
   }
+
+  /// What the other app calls it, if it keeps the event up to date.
+  final String id;
 
   /// When it starts, in local time.
   final DateTime start;

@@ -29,7 +29,13 @@ app. `README.md` says what it can do and how to register a build at Google.
   (`INSERT`, or `ADD_EVENTS` with a JSON list) into JSON for `MainActivity.kt`,
   `lib/core/handed.dart` reads it, and the home page opens `edit_page.dart` for one
   event or `add_all_page.dart` for more. OSM Transit (osm-transit-planner,
-  `lib/core/calendar.dart`) sends its trips so: change both together.
+  `lib/core/calendar.dart`) sends its trips so, and every other app through the shared
+  package `calendar_handoff` in `~/src/utils`: change them together.
+- Events another of kuhy's apps keeps up to date without a tap (`keepInCalendar` of
+  `calendar_handoff`): `KeepEventsProvider.kt` lets in only apps signed with the same key and
+  stores what they say, `lib/app/kept_inbox.dart` takes it once Google was read, and
+  `lib/sync/keep.dart` adds, changes and deletes until it is so. Such an event carries
+  `keptBy` (the app) and `keptId` in Google's private `extendedProperties`.
 - `lib/cli/` and `bin/calendar.dart`: the command `calendar`, without Flutter. It
   reads the app's sign-ins from the keyring, sends changes straight to Google
   and never touches the app's files.

@@ -43,6 +43,11 @@
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </activity>
+        <!-- The owner's other apps keep events here; it checks who calls itself. -->
+        <provider
+            android:name=".KeepEventsProvider"
+            android:authorities="com.kuhy.google_calendar_client.keep"
+            android:exported="true"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

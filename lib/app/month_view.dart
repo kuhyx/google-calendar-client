@@ -3,6 +3,7 @@ import 'package:google_calendar_client/app/look.dart';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/views.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
+import 'package:google_calendar_client/sync/google_settings.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 

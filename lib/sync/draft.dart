@@ -32,6 +32,7 @@ class Draft {
     this.colorId,
     this.guests = const [],
     this.reminders,
+    this.origin,
   });
 
   /// What [event] of [calendar] is now.
@@ -48,8 +49,9 @@ class Draft {
     guests: event.guests,
   );
 
-  /// What another app asks to add, in [calendar].
-  factory handed(Handed event, CalendarInfo calendar) => Draft(
+  /// What another app asks to add, in [calendar]. When it is [app] that keeps
+  /// the event up to date, the event says so.
+  factory handed(Handed event, CalendarInfo calendar, {String? app}) => Draft(
     calendar: calendar,
     start: event.start,
     end: event.end,
@@ -58,6 +60,20 @@ class Draft {
     recurrence: event.recurrence,
     location: event.location,
     description: event.description,
+    origin: app == null ? null : (app: app, id: event.id),
+  );
+
+  /// The same event with what the app that keeps it says of it now.
+  Draft saying(Handed event) => Draft(
+    calendar: calendar,
+    start: event.start,
+    end: event.end,
+    title: event.title,
+    allDay: event.allDay,
+    location: event.location,
+    description: event.description,
+    colorId: colorId,
+    guests: guests,
   );
 
   /// The calendar it is in.
@@ -93,6 +109,9 @@ class Draft {
   /// The new reminders, as Google names them; null leaves them as they are.
   final Json? reminders;
 
+  /// The other app that keeps it up to date, and its own name for it.
+  final ({String app, String id})? origin;
+
   /// The fields in which this differs from [old], as Google names them.
   Json _fields(Draft old, String? zone) => {
     if (title != old.title) 'summary': _orNull(title),
@@ -107,6 +126,10 @@ class Draft {
     if (recurrence.join() != old.recurrence.join())
       'recurrence': recurrence.isEmpty ? null : recurrence,
     'reminders': ?reminders,
+    if (origin case (:final app, :final id))
+      'extendedProperties': {
+        'private': {'keptBy': app, 'keptId': id},
+      },
   };
 
   bool _sameTime(Draft old) =>

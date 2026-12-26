@@ -144,6 +144,15 @@ class CalEvent {
     ...?(json['recurrence'] as List<dynamic>?)?.cast<String>(),
   ];
 
+  /// The other app that keeps this event up to date, and its own name for it.
+  ({String app, String id})? get origin => switch (json['extendedProperties']) {
+    {'private': {'keptBy': final String app, 'keptId': final String id}} => (
+      app: app,
+      id: id,
+    ),
+    _ => null,
+  };
+
   /// Whether it is part of something that repeats.
   bool get repeats => series != null || recurrence.isNotEmpty;
 

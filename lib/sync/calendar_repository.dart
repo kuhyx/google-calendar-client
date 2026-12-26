@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:google_calendar_client/core/event.dart';
+import 'package:google_calendar_client/core/handed.dart';
 import 'package:google_calendar_client/google/calendar_api.dart';
 import 'package:google_calendar_client/sync/accounts.dart';
 import 'package:google_calendar_client/sync/change.dart';
 import 'package:google_calendar_client/sync/draft.dart';
+import 'package:google_calendar_client/sync/keep.dart';
 import 'package:google_calendar_client/sync/local_copy.dart';
 import 'package:google_calendar_client/sync/send.dart';
 
@@ -184,24 +186,11 @@ class CalendarRepository extends ChangeNotifier {
     unawaited(_saveOutbox());
   }
 
-  String? _setting(String name) => local.settings.values
-      .map((settings) => settings[name] as String?)
-      .nonNulls
-      .firstOrNull;
-
-  /// The first day of the week as in [DateTime.weekday]; Monday until Google
-  /// said something else.
-  int get weekStart => switch (_setting('weekStart')) {
-    '0' => DateTime.sunday,
-    '6' => DateTime.saturday,
-    _ => DateTime.monday,
-  };
-
-  /// Whether times are shown as 15:00, if Google knows.
-  bool? get use24Hours => switch (_setting('format24HourTime')) {
-    final String text => text == 'true',
-    _ => null,
-  };
+  // The events of all calendars, shown or not, with the waiting changes.
+  List<CalEvent> get _all => _view ??= local.changes.fold<List<CalEvent>>(
+    local.events,
+    (events, change) => change.applyTo(events, _window.$2),
+  );
 
   /// The shown events that touch [from] to [to]: whole days first, then by
   /// time.
@@ -211,12 +200,8 @@ class CalendarRepository extends ChangeNotifier {
         for (final calendar in calendars(account))
           if (shows(calendar)) (calendar.account, calendar.id),
     };
-    final all = _view ??= local.changes.fold<List<CalEvent>>(
-      local.events,
-      (events, change) => change.applyTo(events, _window.$2),
-    );
     return [
-      for (final event in all)
+      for (final event in _all)
         if (on.contains((event.account, event.calendar)) &&
             event.touches(from, to))
           event,
@@ -247,6 +232,26 @@ class CalendarRepository extends ChangeNotifier {
   int addAll(List<Draft> drafts) =>
       _do([for (final draft in drafts) ...adding(draft, tellGuests: false)]);
 
+  /// Whether it knows enough for [keep].
+  bool get canKeep => readAt != null && writable.isNotEmpty;
+
+  /// Makes the events that the other app [app] keeps here be [wanted], and no
+  /// others.
+  void keep(String app, List<Handed> wanted) => _do(
+    keeping(
+      app,
+      wanted,
+      known: [
+        for (final event in _all)
+          if (event.origin?.app == app) event,
+      ],
+      calendar: writable.first,
+      calendarOf: calendarOf,
+      isKnowable: (event) =>
+          event.end.isAfter(_window.$1) && event.start.isBefore(_window.$2),
+    ),
+  );
+
   /// Changes [event] to [draft]. The number it returns is for [undo].
   int edit(
     CalEvent event,
@@ -270,6 +275,13 @@ class CalendarRepository extends ChangeNotifier {
     _do(inverse);
     _changed();
     await _saveOutbox();
+  }
+
+  /// Adds [notice] to what went wrong for good.
+  void tell(String notice) {
+    local.notices.add(notice);
+    _changed();
+    unawaited(_saveOutbox());
   }
 
   /// Forgets the notices, once the user read them.

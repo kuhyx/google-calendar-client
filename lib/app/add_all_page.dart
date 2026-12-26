@@ -5,6 +5,7 @@ import 'package:google_calendar_client/app/look.dart';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/handed.dart';
 import 'package:google_calendar_client/core/place.dart';
+import 'package:google_calendar_client/core/rule.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 import 'package:google_calendar_client/sync/draft.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,6 +78,7 @@ class _AddAllPageState extends State<AddAllPage> {
     final place = readPlace(event.location).name;
     return [
       Times.of(context).span(event.start, event.end, allDay: event.allDay),
+      if (ruleOf(event.recurrence) case final rule?) rule.describe(),
       if (place.isNotEmpty) place,
     ].join('\n');
   }

@@ -4,6 +4,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_calendar_client/google/calendar_api.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
+import 'package:google_calendar_client/sync/google_settings.dart';
 import 'package:http/http.dart' as http;
 
 import '../support/world.dart';

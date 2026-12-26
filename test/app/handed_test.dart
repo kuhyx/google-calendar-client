@@ -118,6 +118,27 @@ void main() {
     ]);
   });
 
+  testWidgets('the list says which events repeat', (tester) async {
+    final screen = Screen(tester, world);
+    await screen.start();
+    await hand(tester, [
+      walk,
+      {...drive, 'rule': 'FREQ=WEEKLY;UNTIL=20270930T215959Z'},
+    ]);
+    expect(find.text('Thu 24 Dec 2026, 09:00 – 09:20\nHome'), findsOneWidget);
+    expect(
+      find.text(
+        'Thu 24 Dec 2026, 09:20 – 09:45\n'
+        'Every week, until 30 Sep 2027\nSzramka',
+      ),
+      findsOneWidget,
+    );
+    await screen.tap('Add all');
+    expect(kept().last['recurrence'], [
+      'RRULE:FREQ=WEEKLY;UNTIL=20270930T215959Z',
+    ]);
+  });
+
   testWidgets('closing the list adds nothing', (tester) async {
     final screen = Screen(tester, world);
     await screen.start();

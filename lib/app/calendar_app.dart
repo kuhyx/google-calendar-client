@@ -7,6 +7,7 @@ import 'package:google_calendar_client/app/link_text.dart';
 import 'package:google_calendar_client/app/sign_in.dart';
 import 'package:google_calendar_client/app/status_line.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
+import 'package:google_calendar_client/sync/google_settings.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The pickers' own words, with the week starting where Google starts it.

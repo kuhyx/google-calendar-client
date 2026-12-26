@@ -6,6 +6,7 @@ import 'package:google_calendar_client/app/add_all_page.dart';
 import 'package:google_calendar_client/app/ask.dart';
 import 'package:google_calendar_client/app/edit_page.dart';
 import 'package:google_calendar_client/app/event_page.dart';
+import 'package:google_calendar_client/app/kept_inbox.dart';
 import 'package:google_calendar_client/app/link_text.dart';
 import 'package:google_calendar_client/app/look.dart';
 import 'package:google_calendar_client/app/month_view.dart';
@@ -19,6 +20,7 @@ import 'package:google_calendar_client/core/handed.dart';
 import 'package:google_calendar_client/core/views.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 import 'package:google_calendar_client/sync/draft.dart';
+import 'package:google_calendar_client/sync/google_settings.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,6 +54,7 @@ class _HomePageState extends State<HomePage> {
 
   // Android keeps what other apps hand over until it is taken here.
   static const _handed = OptionalMethodChannel('google_calendar_client/handed');
+  late final _kept = KeptInbox(_repository);
 
   @override
   void initState() {
@@ -59,10 +62,12 @@ class _HomePageState extends State<HomePage> {
     // Answered at once: the page it opens may stay open for long.
     _handed.setMethodCallHandler((_) async => unawaited(_takeHanded()));
     unawaited(_takeHanded());
+    _kept.open();
   }
 
   @override
   void dispose() {
+    _kept.close();
     _handed.setMethodCallHandler(null);
     super.dispose();
   }
