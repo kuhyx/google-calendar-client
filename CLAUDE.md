@@ -48,6 +48,8 @@ app. `README.md` says what it can do and how to register a build at Google.
 - `test/support/`: `world.dart` is the app on the made-up Google without
   screens, `screen.dart` the app with them.
 - `tool/demo.dart`: the same made-up Google over HTTP.
+- `tool/demo_apk.sh PUBLISHED.apk DEMO.apk`: the published phone app, but on that made-up Google,
+  to try it with Transit on a virtual phone (how: `CLAUDE.md` of osm-transit-planner).
 
 ## Rules
 
