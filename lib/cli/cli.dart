@@ -182,7 +182,7 @@ class _Cli {
   int _number(String text) =>
       int.tryParse(text) ?? runner.usageException('No number: "$text"');
 
-  static final _colors = {
+  static final Map<String, String> _colors = {
     for (final MapEntry(key: id, value: (name, _)) in eventColors.entries)
       name.toLowerCase(): id,
   };
