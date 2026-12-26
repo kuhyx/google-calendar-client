@@ -1,7 +1,7 @@
 name: google_calendar_client
 description: "Google Calendar on Linux and Android: see, add, change and remove events, also offline."
 publish_to: 'none'
-version: 0.1.9+10
+version: 0.1.10+11
 
 environment:
   sdk: ^3.14.3
@@ -32,6 +32,12 @@ dependencies:
   material_ui: 1.14.0
   # Where the local copy of the calendars is kept.
   path_provider: 2.1.7
+  # The map of a trip that Transit hands over.
+  trip_map:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: trip_map-v0.1.0
+      path: trip_map
   url_launcher: 6.3.3
 
 dev_dependencies:

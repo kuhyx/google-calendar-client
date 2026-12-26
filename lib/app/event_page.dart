@@ -7,12 +7,14 @@ import 'package:google_calendar_client/app/edit_page.dart';
 import 'package:google_calendar_client/app/link_text.dart';
 import 'package:google_calendar_client/app/look.dart';
 import 'package:google_calendar_client/app/place_map.dart';
+import 'package:google_calendar_client/app/trip_view.dart';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/html_text.dart';
 import 'package:google_calendar_client/core/rule.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 import 'package:google_calendar_client/sync/draft.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:trip_map/trip_map.dart';
 
 const Map<String, (IconData, String)> _answers = {
   'accepted': (Icons.check_circle_outline, 'comes'),
@@ -46,6 +48,7 @@ class EventPage extends StatelessWidget {
         repository: repository,
         draft: Draft.of(event, repository.calendarOf(event)),
         event: event,
+        openLink: openLink,
       ),
     );
     if (done != null && context.mounted) Navigator.of(context).pop(done);
@@ -82,6 +85,7 @@ class EventPage extends StatelessWidget {
     final rule = ruleOf(event.recurrence);
     final text = htmlText(event.description);
     final (:name, :link) = event.place;
+    final trip = TripRoute.read(event.trip)?.startingAt(event.start);
     return Scaffold(
       appBar: AppBar(
         leading: const CloseButton(),
@@ -140,7 +144,10 @@ class EventPage extends StatelessWidget {
                   : null,
               onTap: () => _open(context, _place),
             ),
-          if (link != null) PlaceMap(link, onTap: () => _open(context, _place)),
+          if (trip != null)
+            TripView(trip, openLink: openLink)
+          else if (link != null)
+            PlaceMap(link, onTap: () => _open(context, _place)),
           if (text.isNotEmpty)
             ListTile(
               leading: const Icon(Icons.notes),

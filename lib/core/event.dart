@@ -153,6 +153,14 @@ class CalEvent {
     _ => null,
   };
 
+  /// The trip it is, as the link of a `TripRoute`; empty when it is none.
+  String get trip => switch (json['extendedProperties']) {
+    {'private': final Json own} => [
+      for (var i = 0; own['trip$i'] is String; i++) own['trip$i'] as String,
+    ].join(),
+    _ => '',
+  };
+
   /// Whether it is part of something that repeats.
   bool get repeats => series != null || recurrence.isNotEmpty;
 

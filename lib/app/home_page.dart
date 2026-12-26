@@ -151,11 +151,13 @@ class _HomePageState extends State<HomePage> {
             ? EditPage(
                 repository: _repository,
                 draft: Draft.handed(events.single, calendar),
+                openLink: widget.openLink,
               )
             : AddAllPage(
                 repository: _repository,
                 events: events,
                 calendar: calendar,
+                openLink: widget.openLink,
               ),
       ),
     );
@@ -172,7 +174,11 @@ class _HomePageState extends State<HomePage> {
     _told(
       await showPanel<Done>(
         context,
-        EditPage(repository: _repository, draft: draft),
+        EditPage(
+          repository: _repository,
+          draft: draft,
+          openLink: widget.openLink,
+        ),
       ),
     );
   }

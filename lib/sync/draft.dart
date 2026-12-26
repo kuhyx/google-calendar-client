@@ -33,6 +33,7 @@ class Draft {
     this.guests = const [],
     this.reminders,
     this.origin,
+    this.trip = '',
   });
 
   /// What [event] of [calendar] is now.
@@ -47,6 +48,7 @@ class Draft {
     description: event.description,
     colorId: event.colorId,
     guests: event.guests,
+    trip: event.trip,
   );
 
   /// What another app asks to add, in [calendar]. When it is [app] that keeps
@@ -61,6 +63,7 @@ class Draft {
     location: event.location,
     description: event.description,
     origin: app == null ? null : (app: app, id: event.id),
+    trip: event.trip,
   );
 
   /// The same event with what the app that keeps it says of it now.
@@ -74,6 +77,7 @@ class Draft {
     description: event.description,
     colorId: colorId,
     guests: guests,
+    trip: event.trip,
   );
 
   /// The calendar it is in.
@@ -112,6 +116,9 @@ class Draft {
   /// The other app that keeps it up to date, and its own name for it.
   final ({String app, String id})? origin;
 
+  /// The trip it is, as the link of a `TripRoute`; empty when it is none.
+  final String trip;
+
   /// The fields in which this differs from [old], as Google names them.
   Json _fields(Draft old, String? zone) => {
     if (title != old.title) 'summary': _orNull(title),
@@ -126,10 +133,25 @@ class Draft {
     if (recurrence.join() != old.recurrence.join())
       'recurrence': recurrence.isEmpty ? null : recurrence,
     'reminders': ?reminders,
-    if (origin case (:final app, :final id))
+    if (origin != null || trip != old.trip)
       'extendedProperties': {
-        'private': {'keptBy': app, 'keptId': id},
+        'private': {
+          if (origin case (:final app, :final id)) ...{
+            'keptBy': app,
+            'keptId': id,
+          },
+          if (trip != old.trip) ...{
+            for (final key in _pieces(old.trip).keys) key: null,
+            ..._pieces(trip),
+          },
+        },
       },
+  };
+
+  // Google cuts a value after 1024 characters without a word.
+  static Map<String, String> _pieces(String trip) => {
+    for (var i = 0; i * 1024 < trip.length; i++)
+      'trip$i': trip.substring(i * 1024, min((i + 1) * 1024, trip.length)),
   };
 
   bool _sameTime(Draft old) =>

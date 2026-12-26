@@ -14,6 +14,7 @@ class Handed {
     this.location = '',
     this.description = '',
     this.recurrence = const [],
+    this.trip = '',
   });
 
   // Android counts whole days in UTC, whatever the time zone of the phone.
@@ -47,6 +48,7 @@ class Handed {
       location: value<String>('location') ?? '',
       description: value<String>('description') ?? '',
       recurrence: [if (value<String>('rule') case final rule?) 'RRULE:$rule'],
+      trip: value<String>('trip') ?? '',
     );
   }
 
@@ -73,6 +75,9 @@ class Handed {
 
   /// The rules it repeats by.
   final List<String> recurrence;
+
+  /// The trip it is, as the link of a `TripRoute`; empty when it is none.
+  final String trip;
 }
 
 /// The events in [text], the JSON list that `MainActivity.kt` makes. What the

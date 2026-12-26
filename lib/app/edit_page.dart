@@ -2,9 +2,11 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:google_calendar_client/app/ask.dart';
 import 'package:google_calendar_client/app/calendar_field.dart';
+import 'package:google_calendar_client/app/link_text.dart';
 import 'package:google_calendar_client/app/look.dart';
 import 'package:google_calendar_client/app/place_map.dart';
 import 'package:google_calendar_client/app/repeat_field.dart';
+import 'package:google_calendar_client/app/trip_view.dart';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/html_text.dart';
 import 'package:google_calendar_client/core/place.dart';
@@ -12,6 +14,7 @@ import 'package:google_calendar_client/core/rule.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 import 'package:google_calendar_client/sync/draft.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:trip_map/trip_map.dart';
 
 /// Changes an event or makes a new one. Closes with a [Done] when it did.
 class EditPage extends StatefulWidget {
@@ -19,6 +22,7 @@ class EditPage extends StatefulWidget {
   const new({
     required this.repository,
     required this.draft,
+    required this.openLink,
     this.event,
     super.key,
   });
@@ -28,6 +32,9 @@ class EditPage extends StatefulWidget {
 
   /// What the fields start with.
   final Draft draft;
+
+  /// Opens the trip that the event is.
+  final OpenLink openLink;
 
   /// The event to change; null for a new one.
   final CalEvent? event;
@@ -44,6 +51,7 @@ class _EditPageState extends State<EditPage> {
   late final _place = TextEditingController(text: _oldPlace.name);
   late MapLink? _link = _oldPlace.link;
   late String _placeBefore = _oldPlace.name;
+  late String _trip = _old.trip;
   late final _text = TextEditingController(text: _oldText);
   late final _guests = TextEditingController(
     text: _old.guests.map((guest) => guest['email']).join(', '),
@@ -75,6 +83,7 @@ class _EditPageState extends State<EditPage> {
   String _mark() => [
     for (final field in [_title, _place, _text, _guests]) field.text,
     _link?.url,
+    _trip,
     _calendar.id,
     _start,
     _end,
@@ -172,6 +181,7 @@ class _EditPageState extends State<EditPage> {
     description: _text.text == _oldText ? _old.description : _text.text.trim(),
     colorId: _color,
     guests: _invited(),
+    trip: _trip,
   );
 
   Future<void> _save() async {
@@ -296,7 +306,13 @@ class _EditPageState extends State<EditPage> {
         ),
       ),
     ),
-    if (_link case final link?)
+    if (TripRoute.read(_trip) case final trip?)
+      TripView(
+        trip.startingAt(_start),
+        openLink: widget.openLink,
+        onRemove: () => setState(() => _trip = ''),
+      )
+    else if (_link case final link?)
       Stack(
         alignment: Alignment.topRight,
         children: [

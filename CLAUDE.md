@@ -36,6 +36,10 @@ app. `README.md` says what it can do and how to register a build at Google.
   stores what they say, `lib/app/kept_inbox.dart` takes it once Google was read, and
   `lib/sync/keep.dart` adds, changes and deletes until it is so. Such an event carries
   `keptBy` (the app) and `keptId` in Google's private `extendedProperties`.
+- An event can be a trip of OSM Transit: `trip`, the link of a `TripRoute` (package `trip_map`
+  in `~/src/utils`), kept in pieces `trip0`, `trip1`... of 1024 characters in Google's private
+  `extendedProperties`, as Google cuts longer ones. `trip_view.dart` shows its map and opens it
+  in Transit, or on a web page where that is missing.
 - `lib/cli/` and `bin/calendar.dart`: the command `calendar`, without Flutter. It
   reads the app's sign-ins from the keyring, sends changes straight to Google
   and never touches the app's files.
