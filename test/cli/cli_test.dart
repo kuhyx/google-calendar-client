@@ -120,6 +120,16 @@ void main() {
     });
   });
 
+  test('an event gets the colour asked for and keeps it', () async {
+    final red = await ok(['add', 'Pay', '--at=2026-12-28', '--color=tomato']);
+    expect(world.at(id(red))?['colorId'], '11');
+    await ok(['change', id(red), '--title=Pay now']);
+    expect(world.at(id(red)), containsPair('colorId', '11'));
+    await ok(['change', id(red), '--color=sage']);
+    expect(world.at(id(red))?['colorId'], isNot('11'));
+    expect(await run(['add', 'Pay', '--at=2026-12-28', '--color=mud']), 64);
+  });
+
   group('add', () {
     test('puts an event with reminders into the main calendar', () async {
       final lines = await ok([

@@ -91,6 +91,7 @@ class _Cli {
       ..addOption('minutes', help: 'How long it takes; 60 for a new event.')
       ..addOption('place', help: 'Where it is.')
       ..addOption('notes', help: 'Its text.')
+      ..addOption('color', allowed: _colors.keys, help: 'Its colour.')
       ..addMultiOption('popup', help: 'Remind so many minutes before.')
       ..addMultiOption('mail', help: 'Send an email so many minutes before.');
     void which(ArgParser p) => p.addOption(
@@ -181,6 +182,11 @@ class _Cli {
   int _number(String text) =>
       int.tryParse(text) ?? runner.usageException('No number: "$text"');
 
+  static final _colors = {
+    for (final MapEntry(key: id, value: (name, _)) in eventColors.entries)
+      name.toLowerCase(): id,
+  };
+
   static bool _isDay(String text) => text.trim().length == 10;
 
   Future<void> _list(ArgResults options, List<String> _) async {
@@ -236,7 +242,7 @@ class _Cli {
       recurrence: rule == null ? old.recurrence : ['RRULE:$rule'],
       location: options.option('place') ?? old.location,
       description: options.option('notes') ?? old.description,
-      colorId: old.colorId,
+      colorId: _colors[options.option('color')] ?? old.colorId,
       guests: old.guests,
       reminders: _reminders(options),
     );

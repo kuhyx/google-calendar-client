@@ -58,7 +58,7 @@ in. It asks Google itself, so the app may be open or closed.
 ```sh
 calendar list --from 2026-12-28 --to 2026-12-31
 calendar add "Call mum" --at "2026-12-28 18:00" --minutes 15 --popup 0 --mail 60
-calendar change ID --at "2026-12-29 18:00"
+calendar change ID --at "2026-12-29 18:00" --color tomato
 calendar delete ID
 ```
 
