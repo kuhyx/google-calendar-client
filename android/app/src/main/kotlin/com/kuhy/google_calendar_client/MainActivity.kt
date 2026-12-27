@@ -2,8 +2,6 @@ package com.kuhy.google_calendar_client
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -24,6 +22,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        // Before the screens read the files that it writes too.
+        KeepJob.restart()
         super.configureFlutterEngine(flutterEngine)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "google_calendar_client/handed")
             .apply {
@@ -51,7 +51,10 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         // Opened again right after it was closed, the new one starts before the old one ends.
-        if (kept === ownKept) kept = null
+        if (kept === ownKept) {
+            kept = null
+            KeepJob.restart()
+        }
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -65,9 +68,24 @@ class MainActivity : FlutterActivity() {
         /** The way to the screens, while there are any. */
         private var kept: MethodChannel? = null
 
-        /** Tells the screens that [KeepEventsProvider] has something; from any thread. */
-        fun keptArrived() {
-            Handler(Looper.getMainLooper()).post { kept?.invokeMethod("arrived", null) }
+        /**
+         * Has the screens bring what [KeepEventsProvider] took to Google. Returns whether there are
+         * any; [done] gets how it went, or null while they are not ready: then they do it later.
+         */
+        fun bringKept(done: (Map<*, *>?) -> Unit): Boolean {
+            val kept = kept ?: return false
+            kept.invokeMethod(
+                "arrived",
+                null,
+                object : MethodChannel.Result {
+                    override fun success(result: Any?) = done(result as Map<*, *>)
+
+                    override fun error(code: String, message: String?, details: Any?) = done(null)
+
+                    override fun notImplemented() = done(null)
+                },
+            )
+            return true
         }
     }
 }

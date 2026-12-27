@@ -33,7 +33,8 @@ app. `README.md` says what it can do and how to register a build at Google.
   package `calendar_handoff` in `~/src/utils`: change them together.
 - Events another of kuhy's apps keeps up to date without a tap (`keepInCalendar` of
   `calendar_handoff`): `KeepEventsProvider.kt` lets in only apps signed with the same key and
-  stores what they say, `lib/app/kept_inbox.dart` takes it once Google was read, and
+  stores what they say, and `KeepJob.kt` runs `lib/app/kept_inbox.dart` to take it once Google was
+  read: in the screens if there are any, else without one (`keepJob` of `lib/main.dart`).
   `lib/sync/keep.dart` adds, changes and deletes until it is so. Such an event carries
   `keptBy` (the app) and `keptId` in Google's private `extendedProperties`.
 - An event can be a trip of OSM Transit: `trip`, the link of a `TripRoute` (package `trip_map`

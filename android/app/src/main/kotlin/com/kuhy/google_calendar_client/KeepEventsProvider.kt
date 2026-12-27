@@ -11,8 +11,9 @@ import android.os.Process
 /**
  * Lets the owner's other apps keep events here without a tap: such an app says which events it has
  * now, all of them each time, and the screens add, change and delete until that is so
- * (`lib/app/kept_inbox.dart`). They wait in the preferences until this app is open. Only apps
- * signed with the same key get in; any other one has to ask through [AddEventsActivity].
+ * (`lib/app/kept_inbox.dart`). They wait in the preferences until the screens open or [KeepJob]
+ * runs; `state` tells how that went. Only apps signed with the same key get in; any other one has
+ * to ask through [AddEventsActivity].
  */
 class KeepEventsProvider : ContentProvider() {
     override fun onCreate() = true
@@ -23,10 +24,13 @@ class KeepEventsProvider : ContentProvider() {
         val app = callingPackage
         val same = here.packageManager.checkSignatures(Binder.getCallingUid(), Process.myUid())
         if (app == null || same < 0) throw SecurityException("Not signed with the key of this app")
+        if (method == "state") {
+            return KeepJob.last(here).apply { putInt("waiting", waiting(here).all.size) }
+        }
         val events = extras?.getString(AddEventsActivity.EVENTS)
         if (method != "keep" || events == null) return null
         waiting(here).edit().putString(app, events).commit()
-        MainActivity.keptArrived()
+        KeepJob.schedule(here)
         return Bundle().apply { putBoolean("kept", true) }
     }
 
