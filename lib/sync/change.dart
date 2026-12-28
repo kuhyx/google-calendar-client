@@ -19,6 +19,9 @@ enum ChangeKind {
   /// Puts one into another calendar.
   move,
 
+  /// Says whether the user comes, to one event or to a whole series.
+  answer,
+
   /// Changes every day of a repeating event.
   series,
 
@@ -70,7 +73,8 @@ class Change {
   /// The event's title, to talk about it.
   final String title;
 
-  /// What [kind] needs: `event`, `fields`, `to`, `shift`, `cut` or `newId`.
+  /// What [kind] needs: `event`, `fields`, `to`, `answer`, `shift`, `cut` or
+  /// `newId`.
   final Json data;
 
   /// Whether Google writes the guests about it.
@@ -84,6 +88,9 @@ class Change {
 
   /// The values it sets, by the name of the field.
   Json get fields => (data['fields'] ?? const <String, dynamic>{}) as Json;
+
+  /// What the user says to an invitation, in Google's word.
+  String get answer => data['answer'] as String;
 
   /// The new times, if they change.
   Shift? get shift => switch (data['shift']) {
@@ -176,6 +183,19 @@ class Change {
         return [
           for (final other in events)
             if (_isOne(other)) CalEvent(account, to, other.json) else other,
+        ];
+      case ChangeKind.answer:
+        // Another account may show the same calendar: its copy changes too.
+        return [
+          for (final other in events)
+            if (other.calendar == calendar &&
+                (other.id == event || other.series == event))
+              CalEvent(other.account, calendar, {
+                ...other.json,
+                'attendees': other.answered(answer),
+              })
+            else
+              other,
         ];
       case ChangeKind.series:
         return _change(events, _isPart, event, horizon);

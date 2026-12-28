@@ -57,6 +57,19 @@ class CalendarInfo {
   String get timeZone => (json['timeZone'] ?? 'UTC') as String;
 }
 
+/// Each of [calendars] once, by its id. Of one that two accounts have it is
+/// the copy that may be changed.
+Map<String, CalendarInfo> onceEach(Iterable<CalendarInfo> calendars) {
+  final once = <String, CalendarInfo>{};
+  for (final calendar in calendars) {
+    final other = once[calendar.id];
+    if (other == null || (calendar.writable && !other.writable)) {
+      once[calendar.id] = calendar;
+    }
+  }
+  return once;
+}
+
 /// `#rrggbb` as ARGB; Google's blue when there is none.
 int parseColor(String? text) =>
     0xFF000000 | int.parse((text ?? '#4285f4').substring(1), radix: 16);
@@ -181,10 +194,25 @@ class CalEvent {
     ...?(json['attendees'] as List<dynamic>?)?.cast<Json>(),
   ];
 
+  /// The invitation of the one whose calendar it is in, if there is one.
+  Json? get invitation =>
+      guests.where((guest) => guest['self'] == true).firstOrNull;
+
+  /// What the user said to the [invitation], in Google's word.
+  String get answer =>
+      (invitation?['responseStatus'] ?? 'needsAction') as String;
+
+  /// The [guests] once the user said [answer] to the [invitation].
+  List<Json> answered(String answer) => [
+    for (final guest in guests)
+      if (guest['self'] == true)
+        {...guest, 'responseStatus': answer}
+      else
+        guest,
+  ];
+
   /// Whether the user said no to it.
-  bool get declined => guests.any(
-    (guest) => guest['self'] == true && guest['responseStatus'] == 'declined',
-  );
+  bool get declined => answer == 'declined';
 
   /// Whether anyone but the user is invited.
   bool get hasGuests => guests.any((guest) => guest['self'] != true);

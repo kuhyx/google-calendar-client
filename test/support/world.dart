@@ -10,7 +10,17 @@ import 'package:google_calendar_client/sync/local_copy.dart';
 
 const me = 'me@x.pl';
 const home = 'home';
+const job = 'job@x.pl';
 const daily = ['RRULE:FREQ=DAILY'];
+
+/// What makes an event one that [as] and Ann are invited to. [as] has not
+/// answered; Ann has said [others].
+Json invited({String as = me, String others = 'needsAction'}) => {
+  'attendees': [
+    {'email': as, 'self': true, 'responseStatus': 'needsAction'},
+    {'email': 'ann@x.pl', 'organizer': true, 'responseStatus': others},
+  ],
+};
 
 /// A sign-in without a browser; [email] is who agrees.
 class FastOAuth extends OAuth {
@@ -122,6 +132,13 @@ class World {
     recurrence: recurrence,
     more: more,
   );
+
+  /// Adds the account [job], whose calendar [me] may only look at.
+  void share() {
+    final events = google.addAccount(job).events[job]!;
+    google.addCalendar(me, job, name: job, role: 'reader');
+    google.accounts[me]!.events[job] = events;
+  }
 
   /// The event as Google has it.
   Json? at(String id, [String calendar = me]) =>

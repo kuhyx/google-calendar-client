@@ -7,6 +7,7 @@ import 'package:google_calendar_client/app/edit_page.dart';
 import 'package:google_calendar_client/app/link_text.dart';
 import 'package:google_calendar_client/app/look.dart';
 import 'package:google_calendar_client/app/place_map.dart';
+import 'package:google_calendar_client/app/sign_in.dart';
 import 'package:google_calendar_client/app/trip_view.dart';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/html_text.dart';
@@ -61,6 +62,27 @@ class EventPage extends StatelessWidget {
     if (tell == null || !context.mounted) return;
     final group = repository.remove(event, scope, tellGuests: tell);
     Navigator.of(context).pop(('Deleted', group));
+  }
+
+  Future<void> _answer(BuildContext context, String answer) async {
+    if (repository.answerer(event) == null) {
+      final invited = '${event.invitation!['email']}';
+      final sure = await askSignIn(
+        context,
+        account: event.account,
+        invited: invited,
+      );
+      if (!sure || !context.mounted) return;
+      await signIn(context, repository, hint: invited);
+      if (repository.answerer(event) == null || !context.mounted) return;
+    }
+    // Google has no answer for a day and all after it.
+    final scope = event.repeats
+        ? await askScope(context, 'Answer', following: false)
+        : Scope.one;
+    if (scope == null || !context.mounted) return;
+    final group = repository.answer(event, answer, scope);
+    Navigator.of(context).pop(('Answered', group));
   }
 
   // Android asks which map to use; elsewhere the browser shows a free one.
@@ -128,6 +150,37 @@ class EventPage extends StatelessWidget {
                 ? Text(rule?.describe() ?? 'Repeats')
                 : null,
           ),
+          if (event.invitation case final invitation?)
+            ListTile(
+              leading: const Icon(Icons.how_to_reg_outlined),
+              title: const Text('Are you coming?'),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (invitation['email'] != event.account)
+                    Text('${invitation['email']}'),
+                  const SizedBox(height: AppSpacing.sm),
+                  SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    emptySelectionAllowed: true,
+                    segments: const [
+                      ButtonSegment(value: 'accepted', label: Text('Yes')),
+                      ButtonSegment(value: 'tentative', label: Text('Maybe')),
+                      ButtonSegment(value: 'declined', label: Text('No')),
+                    ],
+                    selected: {
+                      if (_answers.containsKey(event.answer)) event.answer,
+                    },
+                    // A tap on the answer already given takes it out.
+                    onSelectionChanged: (answers) {
+                      if (answers.firstOrNull case final answer?) {
+                        unawaited(_answer(context, answer));
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
           if (event.call case final call?)
             ListTile(
               leading: const Icon(Icons.videocam_outlined),

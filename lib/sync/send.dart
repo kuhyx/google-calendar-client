@@ -63,6 +63,8 @@ extension SendChange on Change {
             tellGuests: tellGuests,
           ),
         );
+      case ChangeKind.answer:
+        return await _sendAnswer(api, await api.event(calendar, event));
       case ChangeKind.series:
         return await _sendSeries(api, await api.event(calendar, event));
       case ChangeKind.split:
@@ -87,6 +89,25 @@ extension SendChange on Change {
 
   Future<Json> _patch(CalendarApi api, Json fields) =>
       api.patch(calendar, event, fields, tellGuests: tellGuests);
+
+  // Google takes the guests only as a whole: [json] is the event as it is now,
+  // so that what the others said meanwhile stays.
+  Future<Sent> _sendAnswer(CalendarApi api, Json json) async {
+    final old = read(json);
+    final fresh = await _patch(api, {
+      'attendees': old.answered(answer),
+      // Says that the list is not all of them.
+      'attendeesOmitted': ?json['attendeesOmitted'],
+    });
+    final repeats = old.recurrence.isNotEmpty;
+    return (
+      answer: repeats ? null : fresh,
+      inverse: [
+        like(ChangeKind.answer, event, {'answer': old.answer}),
+      ],
+      wide: repeats,
+    );
+  }
 
   // The rules for a series that becomes [allDay] or not, and starts at
   // [start] after moving by [days].

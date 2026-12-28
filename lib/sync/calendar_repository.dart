@@ -192,14 +192,10 @@ class CalendarRepository extends ChangeNotifier {
   /// The shown events that touch [from] to [to]: whole days first, then by
   /// time.
   List<CalEvent> eventsIn(DateTime from, DateTime to) {
-    final on = {
-      for (final account in accounts)
-        for (final calendar in calendars(account))
-          if (shows(calendar)) (calendar.account, calendar.id),
-    };
+    final on = onceEach(accounts.expand(calendars).where(shows));
     return [
       for (final event in _all)
-        if (on.contains((event.account, event.calendar)) &&
+        if (on[event.calendar]?.account == event.account &&
             event.touches(from, to))
           event,
     ]..sort((a, b) {
@@ -262,6 +258,18 @@ class CalendarRepository extends ChangeNotifier {
   /// Deletes [event]. The number it returns is for [undo].
   int remove(CalEvent event, Scope scope, {required bool tellGuests}) =>
       _do(removing(event, scope, tellGuests: tellGuests));
+
+  /// The calendar of [event] as an account has it that may answer the
+  /// invitation; null when no such account is signed in.
+  CalendarInfo? answerer(CalEvent event) => [
+    calendarOf(event),
+    ...writable,
+  ].where((one) => one.id == event.calendar && one.writable).firstOrNull;
+
+  /// Says [answer], in Google's word, to the invitation [event], which
+  /// [answerer] has a calendar for. The number it returns is for [undo].
+  int answer(CalEvent event, String answer, Scope scope) =>
+      _do(answering(event, answerer(event)!, answer, scope));
 
   /// Takes back what returned [group].
   Future<void> undo(int group) async {
@@ -458,7 +466,7 @@ class CalendarRepository extends ChangeNotifier {
   }) async {
     try {
       for (final (from, to) in [if (all) _window, ?_looked]) {
-        final fresh = await _readRange(account, calendar, from, to);
+        final fresh = await account.events(calendar, from, to);
         if (!accounts.contains(account)) return;
         local.replace(
           calendar,
@@ -472,27 +480,5 @@ class CalendarRepository extends ChangeNotifier {
     } on Object catch (error) {
       _failed(account, calendar.name, error);
     }
-  }
-
-  Future<List<CalEvent>> _readRange(
-    Account account,
-    CalendarInfo calendar,
-    DateTime from,
-    DateTime to,
-  ) async {
-    // Whole days are at another time in the calendar's own time zone, so a
-    // day more is read on both sides.
-    final early = addDays(from, -1);
-    final late = addDays(to, 1);
-    final reading = account.api.rules(calendar.id, early, late)..ignore();
-    final events = await account.api.events(calendar.id, early, late);
-    final rules = await reading;
-    return [
-      for (final json in events)
-        CalEvent(account.email, calendar.id, {
-          ...json,
-          'recurrence': ?rules[json['recurringEventId']],
-        }),
-    ].where((event) => event.touches(from, to)).toList();
   }
 }

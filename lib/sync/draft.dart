@@ -333,3 +333,24 @@ List<Change> removing(CalEvent event, Scope scope, {required bool tellGuests}) {
     ),
   ];
 }
+
+/// What says [answer], in Google's word, to the invitation [event] through
+/// [calendar], which is its calendar as the answering account has it.
+List<Change> answering(
+  CalEvent event,
+  CalendarInfo calendar,
+  String answer,
+  Scope scope,
+) => [
+  Change(
+    kind: ChangeKind.answer,
+    account: calendar.account,
+    calendar: calendar.id,
+    event: (scope == Scope.all ? event.series : null) ?? event.id,
+    title: event.title,
+    // Of a guest's answer only the organizer hears. One who has no Google
+    // calendar hears of it in no other way.
+    tellGuests: event.invitation?['organizer'] != true,
+    data: {'answer': answer},
+  ),
+];

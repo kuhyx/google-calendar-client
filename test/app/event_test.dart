@@ -129,6 +129,104 @@ void main() {
     expect(find.byTooltip('Delete'), findsNothing);
   });
 
+  Set<String> answer(WidgetTester tester) => tester
+      .widget<SegmentedButton<String>>(find.byType(SegmentedButton<String>))
+      .selected;
+
+  String said(String id, [String calendar = me]) =>
+      ((world.at(id, calendar)!['attendees'] as List).first
+              as Json)['responseStatus']
+          as String;
+
+  testWidgets('an invitation is answered, and taken back', (tester) async {
+    world.event('talk', 23, 12, more: invited());
+    final screen = Screen(tester, world);
+    await screen.start();
+    await screen.tap(screen.box('talk'));
+    expect(find.text('Are you coming?'), findsOneWidget);
+    expect(answer(tester), isEmpty);
+    await screen.tap('No');
+    expect(find.byType(EventPage), findsNothing);
+    expect(find.text('Answered'), findsOneWidget);
+    expect(said('talk'), 'declined');
+    await screen.tap(screen.box('talk'));
+    expect(answer(tester), {'declined'});
+    // The same answer again is none.
+    await screen.tap('No');
+    expect(find.byType(EventPage), findsOneWidget);
+    await screen.tap('Maybe');
+    expect(said('talk'), 'tentative');
+    await screen.tap('Undo');
+    expect(said('talk'), 'declined');
+  });
+
+  testWidgets('an event without an invitation asks nothing', (tester) async {
+    world.event('lunch', 23, 12);
+    final screen = Screen(tester, world);
+    await screen.start();
+    await screen.tap(screen.box('lunch'));
+    expect(find.text('Are you coming?'), findsNothing);
+  });
+
+  testWidgets('one day of an invitation is answered, or all', (tester) async {
+    world.event('gym', 21, 7, recurrence: daily, more: invited());
+    final screen = Screen(tester, world);
+    await screen.start();
+    await screen.tap(screen.box('gym').at(1));
+    await screen.tap('Yes');
+    expect(find.text('Answer a repeating event'), findsOneWidget);
+    expect(find.text('This day and all after it'), findsNothing);
+    await screen.press(LogicalKeyboardKey.escape);
+    expect(find.byType(EventPage), findsOneWidget);
+    expect(answer(tester), isEmpty);
+    await screen.tap('Yes');
+    await screen.tap('All days');
+    expect(said('gym'), 'accepted');
+  });
+
+  testWidgets('who may only look signs in as who is invited', (tester) async {
+    world
+      ..share()
+      ..event(
+        'talk',
+        23,
+        12,
+        calendar: job,
+        more: invited(as: job),
+      );
+    final screen = Screen(tester, world);
+    await screen.start();
+    await screen.tap(screen.box('talk'));
+    await screen.tap('Yes');
+    expect(
+      find.text('$me may only look at this calendar. Sign in as $job.'),
+      findsOneWidget,
+    );
+    await screen.tap('Cancel');
+    expect(world.oauth.hints, isEmpty);
+
+    // It does not work out.
+    world.oauth.email = null;
+    await screen.tap('Yes');
+    await screen.tap('Sign in');
+    expect(find.text('Google did not get your consent.'), findsOneWidget);
+    expect(find.byType(EventPage), findsOneWidget);
+    expect(said('talk', job), 'needsAction');
+
+    world.oauth.email = job;
+    await screen.tap('Yes');
+    await screen.tap('Sign in');
+    expect(world.oauth.hints, [job, job]);
+    expect(find.byType(EventPage), findsNothing);
+    expect(said('talk', job), 'accepted');
+    expect(screen.box('talk'), findsOneWidget);
+    // From now on it is one tap.
+    await screen.tap(screen.box('talk'));
+    expect(answer(tester), {'accepted'});
+    await screen.tap('No');
+    expect(said('talk', job), 'declined');
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets('Undo can be read, ${brightness.name}', (tester) async {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;

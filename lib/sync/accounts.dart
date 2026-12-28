@@ -21,6 +21,28 @@ class Account {
 
   /// Whether Google no longer takes [refreshToken].
   bool signInNeeded = false;
+
+  /// The events of [calendar] that touch [from] to [to], as Google has them.
+  Future<List<CalEvent>> events(
+    CalendarInfo calendar,
+    DateTime from,
+    DateTime to,
+  ) async {
+    // Whole days are at another time in the calendar's own time zone, so a
+    // day more is read on both sides.
+    final early = addDays(from, -1);
+    final late = addDays(to, 1);
+    final reading = api.rules(calendar.id, early, late)..ignore();
+    final events = await api.events(calendar.id, early, late);
+    final rules = await reading;
+    return [
+      for (final json in events)
+        CalEvent(email, calendar.id, {
+          ...json,
+          'recurrence': ?rules[json['recurringEventId']],
+        }),
+    ].where((event) => event.touches(from, to)).toList();
+  }
 }
 
 /// The signed-in accounts and the app's own registration at Google.
