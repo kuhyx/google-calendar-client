@@ -187,10 +187,7 @@ class CalendarRepository extends ChangeNotifier {
   }
 
   // The events of all calendars, shown or not, with the waiting changes.
-  List<CalEvent> get _all => _view ??= local.changes.fold<List<CalEvent>>(
-    local.events,
-    (events, change) => change.applyTo(events, _window.$2),
-  );
+  List<CalEvent> get _all => _view ??= local.changed(_window.$2);
 
   /// The shown events that touch [from] to [to]: whole days first, then by
   /// time.
@@ -298,6 +295,7 @@ class CalendarRepository extends ChangeNotifier {
   Future<void> _save(Future<void> Function() save) async {
     try {
       await save();
+      await local.saveTasks(_all, signedIn: signedIn.usable);
       problems.remove(_device);
     } on Exception catch (error) {
       problems[_device] = 'Nothing can be saved: $error';

@@ -50,6 +50,9 @@ class Accounts {
   /// All accounts.
   final all = <Account>[];
 
+  /// Whether one of them can be read without signing in again.
+  bool get usable => all.any((account) => !account.signInNeeded);
+
   /// Reads the kept sign-ins.
   Future<void> load() async {
     final kept = jsonDecode(await secrets.read() ?? '{}') as Json;

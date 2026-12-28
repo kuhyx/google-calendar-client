@@ -3,18 +3,23 @@ import 'dart:convert';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/text_store.dart';
 import 'package:google_calendar_client/sync/change.dart';
+import 'package:google_calendar_client/sync/shared_tasks.dart';
 
 /// All the app shows without asking Google, kept on this device.
 class LocalCopy {
   /// Keeps what was read in [cache] and what is still to be sent in
   /// [outbox], so that losing the first does not lose the second.
-  new({required this.cache, required this.outbox});
+  new({required this.cache, required this.outbox, this.tasks});
 
   /// Where the copy of Google's calendars is.
   final TextStore cache;
 
   /// Where the unsent changes and the choices made on this device are.
   final TextStore outbox;
+
+  /// Where the things to do are for the owner's other apps, on a device that
+  /// has such apps. It is made from the other two, and never read here.
+  final TextStore? tasks;
 
   /// The calendars by account.
   final calendars = <String, List<CalendarInfo>>{};
@@ -104,6 +109,20 @@ class LocalCopy {
       jsonEncode({'readAt': readAt?.toIso8601String(), 'accounts': kept}),
     );
   }
+
+  /// The events with the unsent changes laid over them; what repeats goes on
+  /// until [end].
+  List<CalEvent> changed(DateTime end) =>
+      changes.fold(events, (events, change) => change.applyTo(events, end));
+
+  /// Writes the things to do among [events], what is shown now, for the
+  /// owner's other apps. [signedIn] is whether there is an account to read.
+  Future<void> saveTasks(
+    List<CalEvent> events, {
+    required bool signedIn,
+  }) async => await tasks?.write(
+    sharedTasks(events, readAt: readAt, signedIn: signedIn),
+  );
 
   /// Keeps the unsent changes and the choices.
   Future<void> saveOutbox() => outbox.write(

@@ -73,7 +73,11 @@ CalendarRepository deviceRepository([Map<String, String>? environment]) {
       app: _builtIn,
     ),
     open: openBrowser,
-    local: LocalCopy(cache: file('calendars'), outbox: file('unsent')),
+    local: LocalCopy(
+      cache: file('calendars'),
+      outbox: file('unsent'),
+      tasks: Platform.isAndroid ? file('tasks') : null,
+    ),
   );
 }
 

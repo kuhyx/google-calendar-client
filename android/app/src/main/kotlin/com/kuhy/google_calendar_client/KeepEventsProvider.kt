@@ -7,13 +7,15 @@ import android.net.Uri
 import android.os.Binder
 import android.os.Bundle
 import android.os.Process
+import java.io.File
+import java.io.IOException
 
 /**
  * Lets the owner's other apps keep events here without a tap: such an app says which events it has
  * now, all of them each time, and the screens add, change and delete until that is so
  * (`lib/app/kept_inbox.dart`). They wait in the preferences until the screens open or [KeepJob]
- * runs; `state` tells how that went. Only apps signed with the same key get in; any other one has
- * to ask through [AddEventsActivity].
+ * runs; `state` tells how that went, and `tasks` gives what all of them keep here. Only apps signed
+ * with the same key get in; any other one has to ask through [AddEventsActivity].
  */
 class KeepEventsProvider : ContentProvider() {
     override fun onCreate() = true
@@ -27,11 +29,27 @@ class KeepEventsProvider : ContentProvider() {
         if (method == "state") {
             return KeepJob.last(here).apply { putInt("waiting", waiting(here).all.size) }
         }
+        if (method == "tasks") return tasks(here, fresh = extras?.getBoolean("fresh") == true)
         val events = extras?.getString(AddEventsActivity.EVENTS)
         if (method != "keep" || events == null) return null
         waiting(here).edit().putString(app, events).commit()
         KeepJob.schedule(here)
         return Bundle().apply { putBoolean("kept", true) }
+    }
+
+    /**
+     * What the owner's apps keep here, as `lib/sync/shared_tasks.dart` wrote it last; without
+     * `tasks` when it never did. With [fresh], and then too, Google is read again as soon as there
+     * is a network: ask again later and compare `readAt`.
+     */
+    private fun tasks(here: Context, fresh: Boolean): Bundle {
+        val text = try {
+            File(here.filesDir, "tasks.json").readText()
+        } catch (_: IOException) {
+            null
+        }
+        if (fresh || text == null) KeepJob.read(here)
+        return Bundle().apply { putString("tasks", text) }
     }
 
     override fun query(

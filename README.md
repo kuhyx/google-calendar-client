@@ -50,6 +50,11 @@ list. You see them all, pick the calendar and add them with one tap.
 Times are milliseconds since 1970. `allDay` and `rule` (`FREQ=WEEKLY`) may be
 there too.
 
+Apps signed with the same key can also read what all of them keep here, and
+nothing else of the calendar: `tasks` of the provider
+`com.kuhy.google_calendar_client.keep`. The to-do app of `universal-todo-lock`
+does.
+
 ## Without a screen
 
 `calendar` does it from a terminal or a script, on a PC where the app is signed

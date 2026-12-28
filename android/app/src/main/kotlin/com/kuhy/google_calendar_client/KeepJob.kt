@@ -84,6 +84,8 @@ class KeepJob : JobService() {
 
     companion object {
         private const val ID = 1
+
+        @Volatile
         private var running: KeepJob? = null
 
         private fun state(context: Context) =
@@ -104,6 +106,14 @@ class KeepJob : JobService() {
                 job.setExpedited(false)
             }
             scheduler.schedule(job.build())
+        }
+
+        /**
+         * Reads Google again for an app that only looks, on any thread. A run that is at it already
+         * does that too, and [schedule] would cut it off while it brings events.
+         */
+        fun read(context: Context) {
+            if (running == null) schedule(context)
         }
 
         /** The screens come or go: what runs ends, and starts again later. */
