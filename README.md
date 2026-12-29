@@ -29,9 +29,10 @@ flutter build linux --release \
 Linux needs `libsecret` and a keyring, where the sign-in is kept.
 
 A phone without a browser shows the Google accounts of its own settings instead.
-For those Google has to know the build itself: make a second OAuth client in the
-same project, of the type "Android", with the package name
-`com.kuhy.google_calendar_client` and the SHA-1 of the signing key.
+For those Google has to know the build itself: make a second OAuth client of the
+type "Android", with the package name `com.kuhy.google_calendar_client` and the
+SHA-1 of the signing key. It may be in another project, if that one also has the
+Google Calendar API and a published consent screen.
 
 Without that client, or if Google refuses, the phone signs in through a
 computer: connect it with USB debugging, press "Sign in with Google" in the app
