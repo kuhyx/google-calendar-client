@@ -42,6 +42,7 @@ class KeepJob : JobService() {
 
     private fun bringKept(done: (Map<*, *>?) -> Unit) {
         val engine = FlutterEngine(this).also { this.engine = it }
+        PhoneAccounts(this).listen(engine.dartExecutor.binaryMessenger)
         MethodChannel(engine.dartExecutor.binaryMessenger, "google_calendar_client/kept")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

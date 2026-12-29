@@ -65,6 +65,17 @@ display:grid;place-items:center;height:100vh;margin:0">
 /// port of the computer to it.
 const signInPort = 47821;
 
+/// The Google accounts that the phone itself is signed in to: it can let the
+/// app in to one of them without a browser.
+abstract interface class PhoneAccounts {
+  /// Lets the user pick an account, [hint] first, and let the app in. Returns
+  /// its address, or null when that did not work.
+  Future<String?> pick(String? hint);
+
+  /// An access token for [email], a new one when [fresh].
+  Future<String> token(String email, {required bool fresh});
+}
+
 /// Signs accounts in and keeps their access tokens fresh.
 class OAuth {
   /// Talks to [servers] through [http.Client].
@@ -73,6 +84,7 @@ class OAuth {
     required this.servers,
     this.patience = const Duration(minutes: 5),
     this.door = 0,
+    this.phone,
   });
 
   /// Sends the requests.
@@ -88,13 +100,21 @@ class OAuth {
   /// computer may help out, 0 for any.
   final int door;
 
+  /// The accounts of the phone, where the app may use them.
+  final PhoneAccounts? phone;
+
+  // What is kept instead of a refresh token for an account of [phone], in
+  // front of its address.
+  static const _phones = 'phone:';
+
   // The try that waits for its answer now.
   HttpServer? _waiting;
 
   /// Asks the user in the browser, which [open] shows. Returns the refresh
   /// token to keep.
   ///
-  /// Without a browser here it waits for one on a computer, which finds the
+  /// Without a browser here one of the accounts of the [phone] will do. If that
+  /// does not work either it waits for a browser on a computer, which finds the
   /// page at [door], and tells [elsewhere] so. The computer may also
   /// hand over a sign-in that this app has there. [hint] is the account to
   /// sign in to; without it Google asks for one.
@@ -133,6 +153,8 @@ class OAuth {
       // Waited for below; the browser may fail to open before that.
       final answered = _code(server, state, led ? consent : null)..ignore();
       if (!await open(consent)) {
+        final email = await phone?.pick(hint);
+        if (email != null) return '$_phones$email';
         if (!led) throw const ApiException('No browser could be opened.');
         elsewhere?.call();
       }
@@ -237,6 +259,13 @@ class OAuth {
     OAuthClient app,
     String refreshToken,
   ) {
+    if (refreshToken.startsWith(_phones)) {
+      // Android knows how long they last.
+      final email = refreshToken.substring(_phones.length);
+      return ({fresh = false}) async =>
+          await phone?.token(email, fresh: fresh) ??
+          (throw const SignInNeeded());
+    }
     Future<String>? current;
     var ends = DateTime.now();
     Future<String> renew() async {
@@ -271,9 +300,12 @@ class OAuth {
   /// Ends the sign-in at Google. The app forgets it either way, so a failure
   /// does not matter.
   Future<void> revoke(String refreshToken) async {
-    final request = http.Request('POST', servers.revoke)
-      ..bodyFields = {'token': refreshToken};
     try {
+      final token = refreshToken.startsWith(_phones)
+          ? await tokens((id: '', secret: ''), refreshToken)()
+          : refreshToken;
+      final request = http.Request('POST', servers.revoke)
+        ..bodyFields = {'token': token};
       await sendRequest(client, request);
     } on ApiException {
       return;

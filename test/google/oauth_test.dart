@@ -7,7 +7,8 @@ import 'package:google_calendar_client/google/oauth.dart';
 import 'package:google_calendar_client/site/made_up_google.dart';
 import 'package:http/http.dart' as http;
 
-const me = 'me@x.pl';
+import '../support/world.dart' show FakePhone, me;
+
 const OAuthClient app = (id: 'app-id', secret: 'app-secret');
 
 Matcher failure(String message) =>
@@ -124,6 +125,7 @@ void main() {
 
   group('on a phone', () {
     late OAuth phone;
+    late FakePhone accounts;
     late Uri door;
 
     // A free port, as this computer may be leading a real phone's
@@ -133,11 +135,43 @@ void main() {
       final free = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       door = Uri.parse('http://127.0.0.1:${free.port}/');
       await free.close();
+      accounts = FakePhone()..picked = null;
       phone = OAuth(
         client: google.client,
         servers: oauth.servers,
         door: door.port,
+        phone: accounts,
       );
+    });
+
+    test('without a browser its own account does it', () async {
+      accounts.picked = me;
+      final kept = await phone.signIn(
+        app,
+        (_) async => false,
+        elsewhere: () => fail('No computer is needed.'),
+        hint: me,
+      );
+      expect(accounts.hints, [me]);
+      final token = phone.tokens(app, kept);
+      expect(
+        [await token(), await token(), await token(fresh: true)],
+        ['$me/0', '$me/0', '$me/1'],
+      );
+      await phone.revoke(kept);
+      expect(google.revoked, {'$me/1'});
+      accounts.offline = true;
+      await phone.revoke(kept);
+      // The same sign-in where there are no such accounts.
+      await expectLater(
+        oauth.tokens(app, kept)(),
+        throwsA(isA<SignInNeeded>()),
+      );
+    });
+
+    test('with a browser its own accounts are left alone', () async {
+      expect(await phone.signIn(app, agree), 'refresh-$me');
+      expect(accounts.hints, isEmpty);
     });
 
     Future<Uri> consentAtTheDoor() async {

@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_calendar_client/core/event.dart';
+import 'package:google_calendar_client/google/oauth.dart';
+import 'package:google_calendar_client/sync/accounts.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 import 'package:google_calendar_client/sync/draft.dart';
+import 'package:google_calendar_client/sync/local_copy.dart';
 
 import '../support/world.dart';
 
@@ -144,5 +147,46 @@ void main() {
     expect(repository.local.notices, isEmpty);
     expect(said(world.at('talk', job)), 'accepted needsAction');
     expect(said(on(23).json), 'accepted needsAction');
+  });
+
+  test('without a browser an account of the phone answers', () async {
+    world
+      ..share()
+      ..event(
+        'talk',
+        23,
+        9,
+        calendar: job,
+        more: invited(as: job),
+      );
+    final phone = FakePhone()..picked = job;
+    CalendarRepository app() => CalendarRepository(
+      signedIn: Accounts(
+        oauth: OAuth(
+          client: world.google.client,
+          servers: GoogleServers('http://g'),
+          phone: phone,
+        ),
+        secrets: world.secrets..text ??= '{"accounts": {"$me": "refresh-$me"}}',
+        app: world.app,
+      ),
+      open: (_) async => false,
+      local: LocalCopy(cache: world.cache, outbox: world.outbox),
+      now: () => world.now,
+    );
+    repository = app();
+    await repository.load();
+    await repository.sync();
+    expect(repository.answerer(on(23)), isNull);
+    await repository.signIn(hint: job);
+    expect(phone.hints, [job]);
+    // The sign-in is still there after the app was closed.
+    repository = app();
+    await repository.load();
+    await repository.sync();
+    repository.answer(on(23), 'accepted', Scope.one);
+    await pumpEventQueue();
+    expect(repository.local.notices, isEmpty);
+    expect(said(world.at('talk', job)), 'accepted needsAction');
   });
 }

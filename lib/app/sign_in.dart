@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 int _tries = 0;
 
-/// Signs in to a Google account in the browser: to [hint], or to the one the
-/// user picks there.
+/// Signs in to a Google account in the browser, or in the phone's own list of
+/// accounts where there is no browser: to [hint], or to the one the user picks
+/// there.
 Future<void> signIn(
   BuildContext context,
   CalendarRepository repository, {
@@ -17,7 +18,7 @@ Future<void> signIn(
   // minutes later, is of no interest.
   final number = ++_tries;
   final messenger = ScaffoldMessenger.of(context);
-  showToast(context, 'Go on in the browser.');
+  showToast(context, 'Go on in the window that opens.');
   final navigator = Navigator.of(context, rootNavigator: true);
   // Stays up until the sign-in ends: it takes minutes to do what it says.
   DialogRoute<void>? help;

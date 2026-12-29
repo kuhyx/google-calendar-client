@@ -11,6 +11,7 @@ class MainActivity : FlutterActivity() {
     private var handed: String? = null
     private var channel: MethodChannel? = null
     private var ownKept: MethodChannel? = null
+    private var accounts: PhoneAccounts? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // An app that comes back, or is opened from the list of recent ones, gets its old
@@ -47,6 +48,14 @@ class MainActivity : FlutterActivity() {
                 }
             }
         kept = ownKept
+        accounts = PhoneAccounts(this, this).apply { listen(flutterEngine.dartExecutor.binaryMessenger) }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (accounts?.answered(requestCode, data) == true) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

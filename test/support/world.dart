@@ -61,6 +61,26 @@ class FastOAuth extends OAuth {
   }
 }
 
+/// A phone whose user picks [picked] of its accounts.
+class FakePhone implements PhoneAccounts {
+  String? picked = me;
+  final hints = <String?>[];
+  bool offline = false;
+  int _tokens = 0;
+
+  @override
+  Future<String?> pick(String? hint) async {
+    hints.add(hint);
+    return picked;
+  }
+
+  @override
+  Future<String> token(String email, {required bool fresh}) async {
+    if (offline) throw const ApiException('Google cannot be reached.');
+    return '$email/${fresh ? ++_tokens : _tokens}';
+  }
+}
+
 /// A store that can break.
 class ShakyStore extends MemoryStore {
   bool broken = false;

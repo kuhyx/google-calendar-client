@@ -20,6 +20,9 @@ app. `README.md` says what it can do and how to register a build at Google.
 
 - `lib/core/`: events, repeat rules, views, text stores. No Flutter imports.
 - `lib/google/`: sign-in in the browser (`oauth.dart`) and the calendar API.
+- A phone without a browser signs in with the accounts of its settings: `PhoneAccounts.kt`, called
+  by `lib/app/phone_accounts.dart`. What is kept then is `phone:` and the address, no token. It
+  needs an OAuth client of the type "Android" for the package and the signing key.
 - `lib/sync/`: the local copy, the outbox of changes and the repository the
   screens talk to. What is shown is the local copy with the waiting changes
   laid over it.

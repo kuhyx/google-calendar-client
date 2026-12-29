@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:google_calendar_client/app/phone_accounts.dart';
 import 'package:google_calendar_client/core/text_store.dart';
 import 'package:google_calendar_client/google/calendar_api.dart';
 import 'package:google_calendar_client/google/oauth.dart';
@@ -68,6 +69,10 @@ CalendarRepository deviceRepository([Map<String, String>? environment]) {
         client: http.Client(),
         servers: GoogleServers(server),
         door: Platform.isAndroid ? signInPort : 0,
+        // They are at the real Google, never at a stand-in.
+        phone: Platform.isAndroid && server.isEmpty
+            ? const AndroidAccounts()
+            : null,
       ),
       secrets: SecureStore(name('accounts')),
       app: _builtIn,
