@@ -8,10 +8,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
+import android.os.PersistableBundle
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
+import java.util.UUID
 
 /**
  * Brings what [KeepEventsProvider] took to Google as soon as there is a network. Android starts it
@@ -34,8 +36,13 @@ class KeepJob : JobService() {
         return true
     }
 
-    /** Android wants it to end, for example because the network went: again later. */
+    /**
+     * Android wants it to end, for example because the network went: again later. When [schedule]
+     * replaced a run, Android starts the new one here first and only then stops the old one, which
+     * [onStartJob] ended already: that must not end the new one.
+     */
     override fun onStopJob(params: JobParameters): Boolean {
+        if (params.extras.getString(RUN) != this.params?.extras?.getString(RUN)) return false
         end()
         return true
     }
@@ -84,6 +91,9 @@ class KeepJob : JobService() {
     companion object {
         private const val ID = 1
 
+        /** The extra that tells one run from the next: all have the same [ID]. */
+        private const val RUN = "run"
+
         @Volatile
         private var running: KeepJob? = null
 
@@ -99,6 +109,7 @@ class KeepJob : JobService() {
             val scheduler = context.getSystemService(JobScheduler::class.java)
             val job = JobInfo.Builder(ID, ComponentName(context, KeepJob::class.java))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setExtras(PersistableBundle().apply { putString(RUN, UUID.randomUUID().toString()) })
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val taken = scheduler.schedule(job.setExpedited(true).build())
                 if (taken == JobScheduler.RESULT_SUCCESS) return

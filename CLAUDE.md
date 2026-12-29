@@ -41,6 +41,9 @@ app. `README.md` says what it can do and how to register a build at Google.
   read: in the screens if there are any, else without one (`keepJob` of `lib/main.dart`).
   `lib/sync/keep.dart` adds, changes and deletes until it is so. Such an event carries
   `keptBy` (the app) and `keptId` in Google's private `extendedProperties`.
+  Android starts a new run of `KeepJob` before it stops the one it replaces, both on the same
+  object. After a change there: `tool/check_keep_job.sh emulator-PORT`, on a virtual phone without
+  a Google account.
 - The way back: `lib/sync/shared_tasks.dart` writes those events, and the finance scripts' duties, to
   `tasks.json` at each save, and `KeepEventsProvider.kt` (`tasks`) gives it to the owner's other
   apps. The app in `app/` of universal-todo-lock reads it: change them together.

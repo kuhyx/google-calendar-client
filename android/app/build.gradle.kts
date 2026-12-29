@@ -39,6 +39,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        testInstrumentationRunner = "com.kuhy.google_calendar_client.KeepJobCheck"
     }
 
     signingConfigs {
