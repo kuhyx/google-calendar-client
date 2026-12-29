@@ -184,7 +184,7 @@ void main() {
     expect(said('gym'), 'accepted');
   });
 
-  testWidgets('who may only look signs in as who is invited', (tester) async {
+  testWidgets('who may only look is not asked', (tester) async {
     world
       ..share()
       ..event(
@@ -197,33 +197,25 @@ void main() {
     final screen = Screen(tester, world);
     await screen.start();
     await screen.tap(screen.box('talk'));
-    await screen.tap('Yes');
-    expect(
-      find.text('$me may only look at this calendar. Sign in as $job.'),
-      findsOneWidget,
-    );
-    await screen.tap('Cancel');
-    expect(world.oauth.hints, isEmpty);
-
-    // It does not work out.
-    world.oauth.email = null;
-    await screen.tap('Yes');
-    await screen.tap('Sign in');
-    expect(find.text('Google did not get your consent.'), findsOneWidget);
     expect(find.byType(EventPage), findsOneWidget);
-    expect(said('talk', job), 'needsAction');
+    expect(find.text('Are you coming?'), findsNothing);
+    expect(find.text('Yes'), findsNothing);
+    // Who comes is still there to read.
+    expect(find.text(job), findsWidgets);
+    await screen.press(LogicalKeyboardKey.escape);
 
+    // The other account may change it, also from the copy of the first one.
     world.oauth.email = job;
-    await screen.tap('Yes');
-    await screen.tap('Sign in');
-    expect(world.oauth.hints, [job, job]);
-    expect(find.byType(EventPage), findsNothing);
-    expect(said('talk', job), 'accepted');
-    expect(screen.box('talk'), findsOneWidget);
-    // From now on it is one tap.
+    await screen.repository.signIn();
+    final event = screen.repository
+        .eventsIn(DateTime(2026, 12, 23), DateTime(2026, 12, 24))
+        .single;
+    await screen.repository.show(screen.repository.answerer(event)!, on: false);
+    await tester.pumpAndSettle();
     await screen.tap(screen.box('talk'));
-    expect(answer(tester), {'accepted'});
+    expect(find.text('Are you coming?'), findsOneWidget);
     await screen.tap('No');
+    expect(find.byType(EventPage), findsNothing);
     expect(said('talk', job), 'declined');
   });
 

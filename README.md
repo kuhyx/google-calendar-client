@@ -5,9 +5,9 @@ month, a week, a day or a list. You can add, change and remove events, also
 without a network; changes are sent when it is back. Each one can be undone.
 A Google Maps link with coordinates in the place of an event, such as
 `https://maps.google.com/?q=50.07035,18.92154`, shows as a map, not as a link.
-An event you are invited to asks whether you are coming: yes, maybe or no. If
-its calendar is only shared with you to look at, the app has you sign in as the
-invited account first.
+An event you are invited to asks whether you are coming: yes, maybe or no. Not
+in a calendar that is only shared with you to look at: Google takes no answer
+there.
 The app talks to Google directly, there is no server in between.
 
 ## Build
@@ -93,8 +93,8 @@ GCAL_SERVER=http://127.0.0.1:8099 GCAL_PROFILE=demo flutter run -d linux
 
 ## Not in it
 
-Showing reminders (Google's own app and email do that), answering invitations,
-tasks, and moving events by dragging.
+Showing reminders (Google's own app and email do that), tasks, and moving events
+by dragging.
 
 ## License
 

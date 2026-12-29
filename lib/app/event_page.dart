@@ -7,7 +7,6 @@ import 'package:google_calendar_client/app/edit_page.dart';
 import 'package:google_calendar_client/app/link_text.dart';
 import 'package:google_calendar_client/app/look.dart';
 import 'package:google_calendar_client/app/place_map.dart';
-import 'package:google_calendar_client/app/sign_in.dart';
 import 'package:google_calendar_client/app/trip_view.dart';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/html_text.dart';
@@ -65,17 +64,6 @@ class EventPage extends StatelessWidget {
   }
 
   Future<void> _answer(BuildContext context, String answer) async {
-    if (repository.answerer(event) == null) {
-      final invited = '${event.invitation!['email']}';
-      final sure = await askSignIn(
-        context,
-        account: event.account,
-        invited: invited,
-      );
-      if (!sure || !context.mounted) return;
-      await signIn(context, repository, hint: invited);
-      if (repository.answerer(event) == null || !context.mounted) return;
-    }
     // Google has no answer for a day and all after it.
     final scope = event.repeats
         ? await askScope(context, 'Answer', following: false)
@@ -150,7 +138,9 @@ class EventPage extends StatelessWidget {
                 ? Text(rule?.describe() ?? 'Repeats')
                 : null,
           ),
-          if (event.invitation case final invitation?)
+          // Google takes no answer in a calendar that is only to look at.
+          if (event.invitation case final invitation?
+              when repository.answerer(event) != null)
             ListTile(
               leading: const Icon(Icons.how_to_reg_outlined),
               title: const Text('Are you coming?'),

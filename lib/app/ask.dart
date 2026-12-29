@@ -58,31 +58,3 @@ Future<bool?> askGuests(BuildContext context) => showDialog<bool>(
     ],
   ),
 );
-
-/// Asks whether to sign in as [invited], because [account] may not answer
-/// for them.
-Future<bool> askSignIn(
-  BuildContext context, {
-  required String account,
-  required String invited,
-}) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Sign in to answer?'),
-        content: Text(
-          '$account may only look at this calendar. Sign in as $invited.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Sign in'),
-          ),
-        ],
-      ),
-    ) ??
-    false;
