@@ -5,6 +5,8 @@ month, a week, a day or a list. You can add, change and remove events, also
 without a network; changes are sent when it is back. Each one can be undone.
 A Google Maps link with coordinates in the place of an event, such as
 `https://maps.google.com/?q=50.07035,18.92154`, shows as a map, not as a link.
+An event that Google Maps made of a trip shows its two ends on a map and opens
+in [OSM Transit](https://github.com/kuhyx/osm-transit-planner).
 An event you are invited to asks whether you are coming: yes, maybe or no. Not
 in a calendar that is only shared with you to look at: Google takes no answer
 there.

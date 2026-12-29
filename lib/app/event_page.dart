@@ -108,6 +108,9 @@ class EventPage extends StatelessWidget {
     final text = htmlText(event.description);
     final (:name, :link) = event.place;
     final trip = TripRoute.read(event.trip)?.startingAt(event.start);
+    final place = link == null
+        ? const SizedBox.shrink()
+        : PlaceMap(link, onTap: () => _open(context, _place));
     return Scaffold(
       appBar: AppBar(
         leading: const CloseButton(),
@@ -207,8 +210,12 @@ class EventPage extends StatelessWidget {
             ),
           if (trip != null)
             TripView(trip, openLink: openLink)
-          else if (link != null)
-            PlaceMap(link, onTap: () => _open(context, _place)),
+          else
+            FoundTrip(
+              find: () async => await repository.maps?.tripOf(event),
+              openLink: openLink,
+              otherwise: place,
+            ),
           if (text.isNotEmpty)
             ListTile(
               leading: const Icon(Icons.notes),

@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_calendar_client/app/phone_accounts.dart';
 import 'package:google_calendar_client/core/text_store.dart';
 import 'package:google_calendar_client/google/calendar_api.dart';
+import 'package:google_calendar_client/google/maps_trip.dart';
 import 'package:google_calendar_client/google/oauth.dart';
 import 'package:google_calendar_client/sync/accounts.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
@@ -83,6 +84,7 @@ CalendarRepository deviceRepository([Map<String, String>? environment]) {
       outbox: file('unsent'),
       tasks: Platform.isAndroid ? file('tasks') : null,
     ),
+    maps: MapsTrips(client: http.Client(), kept: file('maps-links')),
   );
 }
 

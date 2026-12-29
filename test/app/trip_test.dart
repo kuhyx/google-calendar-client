@@ -9,6 +9,7 @@ import 'package:google_calendar_client/core/event.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_map/trip_map.dart';
 
+import '../support/maps.dart';
 import '../support/screen.dart';
 import '../support/world.dart';
 
@@ -115,6 +116,41 @@ void main() {
     expect(routes(tester).single.start, DateTime(2026, 12, 25, 18));
     await screen.tap('Edit');
     expect(routes(tester).single.start, DateTime(2026, 12, 25, 18));
+  });
+
+  testWidgets('an event of Google Maps opens in Transit', (tester) async {
+    world.event('Praca', 25, 9, more: {'description': mapsText});
+    screen = Screen(tester, world);
+    await screen.start();
+    await screen.tap(screen.box('Praca'));
+    final route = routes(tester).single;
+    expect(route.to.name, 'AI Clearing');
+    expect(route.start, DateTime(2026, 12, 25, 9));
+    await screen.reach('Open in Transit');
+    expect(screen.opened, [route.link]);
+    // To look at it changes nothing at Google.
+    expect(world.at('Praca'), isNot(contains('extendedProperties')));
+  });
+
+  testWidgets('a way of Google Maps that is lost leaves the place', (
+    tester,
+  ) async {
+    world
+      ..leads.clear()
+      ..event(
+        'Praca',
+        25,
+        9,
+        more: {
+          'description': mapsText,
+          'location': 'Home https://maps.google.com/?q=52.23000,20.98000',
+        },
+      );
+    screen = Screen(tester, world);
+    await screen.start();
+    await screen.tap(screen.box('Praca'));
+    expect(find.byType(TripMap), findsNothing);
+    expect(find.byType(PlaceMap), findsOneWidget);
   });
 
   testWidgets('a trip can be taken off an event', (tester) async {

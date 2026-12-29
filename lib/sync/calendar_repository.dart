@@ -4,11 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/handed.dart';
 import 'package:google_calendar_client/google/calendar_api.dart';
+import 'package:google_calendar_client/google/maps_trip.dart';
 import 'package:google_calendar_client/sync/accounts.dart';
 import 'package:google_calendar_client/sync/change.dart';
 import 'package:google_calendar_client/sync/draft.dart';
 import 'package:google_calendar_client/sync/keep.dart';
 import 'package:google_calendar_client/sync/local_copy.dart';
+import 'package:google_calendar_client/sync/reach.dart';
 import 'package:google_calendar_client/sync/send.dart';
 
 /// How much to read from Google.
@@ -23,6 +25,7 @@ class CalendarRepository extends ChangeNotifier {
     required this.signedIn,
     required this.open,
     required this.local,
+    this.maps,
     this.now = DateTime.now,
   });
 
@@ -34,6 +37,10 @@ class CalendarRepository extends ChangeNotifier {
 
   /// The copy on this device.
   final LocalCopy local;
+
+  /// Reads the trips that Google Maps put into the calendar. A web page has
+  /// none, as Google does not tell it where a link leads.
+  final MapsTrips? maps;
 
   /// The clock.
   final DateTime Function() now;
@@ -350,8 +357,7 @@ class CalendarRepository extends ChangeNotifier {
       final before = {...problems};
       problems.removeWhere((about, _) => about != _device && about != _keyring);
       offline = false;
-      if (all) _seen.clear();
-      if (_looked case final looked?) _seen.add(looked);
+      _reach.reading(all: all);
       await Future.wait([
         for (final account in accounts.toList())
           if (!account.signInNeeded) _readAccount(account, all: all),
@@ -418,29 +424,13 @@ class CalendarRepository extends ChangeNotifier {
     return wide;
   }
 
-  (DateTime, DateTime)? _looked;
-  final _seen = <(DateTime, DateTime)>[];
-
-  // What is always kept: last month and the year that follows it.
-  (DateTime, DateTime) get _window {
-    final today = now();
-    return (
-      DateTime(today.year, today.month - 1),
-      DateTime(today.year, today.month + 13),
-    );
-  }
+  late final _reach = Reach(now);
+  (DateTime, DateTime) get _window => _reach.kept;
 
   /// Tells that [from] to [to] is on the screen, so that it gets read when
   /// it is not kept anyway.
   void look(DateTime from, DateTime to) {
-    bool holds((DateTime, DateTime) range) =>
-        !from.isBefore(range.$1) && !to.isAfter(range.$2);
-    if (holds(_window)) {
-      _looked = null;
-    } else {
-      _looked = (from, to);
-      if (!_seen.any(holds)) unawaited(_sync(_Read.screen));
-    }
+    if (_reach.look(from, to)) unawaited(_sync(_Read.screen));
   }
 
   Future<void> _readAccount(Account account, {required bool all}) async {
@@ -472,7 +462,7 @@ class CalendarRepository extends ChangeNotifier {
     required bool all,
   }) async {
     try {
-      for (final (from, to) in [if (all) _window, ?_looked]) {
+      for (final (from, to) in _reach.parts(all: all)) {
         final fresh = await account.events(calendar, from, to);
         if (!accounts.contains(account)) return;
         local.replace(

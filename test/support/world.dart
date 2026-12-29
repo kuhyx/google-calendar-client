@@ -1,12 +1,17 @@
 import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/text_store.dart';
 import 'package:google_calendar_client/google/calendar_api.dart';
+import 'package:google_calendar_client/google/maps_trip.dart';
 import 'package:google_calendar_client/google/oauth.dart';
 import 'package:google_calendar_client/site/made_up_google.dart';
 import 'package:google_calendar_client/sync/accounts.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 import 'package:google_calendar_client/sync/draft.dart';
 import 'package:google_calendar_client/sync/local_copy.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'maps.dart';
 
 const me = 'me@x.pl';
 const home = 'home';
@@ -113,6 +118,19 @@ class World {
   OAuthClient app = (id: 'app', secret: 'shh');
   DateTime now = DateTime(2026, 12, 23, 12);
 
+  /// Where the short links of Google Maps lead.
+  final leads = <String, String>{mapsShort: mapsLong};
+  late final MapsTrips _maps = MapsTrips(
+    client: MockClient(
+      (request) async => http.Response(
+        '',
+        302,
+        headers: {'location': ?leads['${request.url}']},
+      ),
+    ),
+    kept: MemoryStore(),
+  );
+
   /// The app before it read what it kept.
   CalendarRepository create({bool signedIn = true}) {
     if (signedIn) {
@@ -122,6 +140,7 @@ class World {
       signedIn: Accounts(oauth: oauth, secrets: secrets, app: app),
       open: (_) async => true,
       local: LocalCopy(cache: cache, outbox: outbox),
+      maps: _maps,
       now: () => now,
     );
   }

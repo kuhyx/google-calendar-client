@@ -51,6 +51,10 @@ app. `README.md` says what it can do and how to register a build at Google.
   in `~/src/utils`), kept in pieces `trip0`, `trip1`... of 1024 characters in Google's private
   `extendedProperties`, as Google cuts longer ones. `trip_view.dart` shows its map and opens it
   in Transit, or on a web page where that is missing.
+- An event that Google Maps made of a trip has only words and a short link.
+  `lib/google/maps_trip.dart` asks Google where that leads, reads the two places and the way to
+  travel out of the address, and `FoundTrip` shows them as such a trip. It is not written to the
+  event. Where links lead is kept in `maps-links.json`.
 - `lib/cli/` and `bin/calendar.dart`: the command `calendar`, without Flutter. It
   reads the app's sign-ins from the keyring, sends changes straight to Google
   and never touches the app's files.

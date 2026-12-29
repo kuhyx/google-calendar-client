@@ -78,3 +78,39 @@ class TripView extends StatelessWidget {
     );
   }
 }
+
+/// A trip that has to be looked up first.
+class FoundTrip extends StatefulWidget {
+  /// Shows what [find] finds, and [otherwise] until then or if it is nothing.
+  const new({
+    required this.find,
+    required this.openLink,
+    required this.otherwise,
+    super.key,
+  });
+
+  /// Looks the trip up.
+  final Future<TripRoute?> Function() find;
+
+  /// Opens it.
+  final OpenLink openLink;
+
+  /// What is there without a trip.
+  final Widget otherwise;
+
+  @override
+  State<FoundTrip> createState() => _FoundTripState();
+}
+
+class _FoundTripState extends State<FoundTrip> {
+  late final Future<TripRoute?> _trip = widget.find();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _trip,
+    builder: (context, found) => switch (found.data) {
+      final trip? => TripView(trip, openLink: widget.openLink),
+      null => widget.otherwise,
+    },
+  );
+}
