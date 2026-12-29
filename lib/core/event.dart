@@ -102,6 +102,14 @@ Json timeJson(DateTime time, {required bool allDay, String? zone}) => {
   'timeZone': allDay ? null : zone,
 };
 
+// The finance scripts put this in the text of the events they keep, as they
+// write them through the command `calendar` and not as an Android app.
+final _duty = RegExp(r'\[finanse-duty id=(.+?) v=\w+\]');
+
+/// The days that the owner can choose in his to-do app, and where Google keeps
+/// them on the event: the first day for it and the last one.
+const chosenDays = {'starts': 'myStarts', 'deadline': 'myDeadline'};
+
 /// One event, or one day of a repeating one.
 class CalEvent {
   /// Reads the event [json] of [calendar] in [account].
@@ -164,6 +172,25 @@ class CalEvent {
       id: id,
     ),
     _ => null,
+  };
+
+  /// What the owner's to-do app calls it: the app that keeps it and that app's
+  /// name for it. Null for an event that is nothing to do.
+  String? get taskId => switch (origin) {
+    (:final app, :final id) => '$app/$id',
+    null => switch (_duty.firstMatch(description)) {
+      final duty? => 'finanse-duty/${duty[1]}',
+      null => null,
+    },
+  };
+
+  /// The days its owner chose in his to-do app, by the names in [chosenDays].
+  Map<String, String> get chosen => switch (json['extendedProperties']) {
+    {'private': final Json own} => {
+      for (final name in chosenDays.values)
+        if (own[name] case final String day) name: day,
+    },
+    _ => const {},
   };
 
   /// The trip it is, as the link of a `TripRoute`; empty when it is none.

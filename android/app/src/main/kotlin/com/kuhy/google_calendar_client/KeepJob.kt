@@ -45,13 +45,11 @@ class KeepJob : JobService() {
         PhoneAccounts(this).listen(engine.dartExecutor.binaryMessenger)
         MethodChannel(engine.dartExecutor.binaryMessenger, "google_calendar_client/kept")
             .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "take" -> result.success(KeepEventsProvider.take(this))
-                    "done" -> {
-                        result.success(null)
-                        done(call.arguments as Map<*, *>)
-                    }
-                    else -> result.notImplemented()
+                if (call.method == "done") {
+                    result.success(null)
+                    done(call.arguments as Map<*, *>)
+                } else {
+                    KeepEventsProvider.answer(this, call, result)
                 }
             }
         val bundle = FlutterInjector.instance().flutterLoader().findAppBundlePath()

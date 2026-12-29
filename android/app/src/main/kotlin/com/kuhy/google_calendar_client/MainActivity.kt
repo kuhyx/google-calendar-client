@@ -40,11 +40,7 @@ class MainActivity : FlutterActivity() {
         ownKept = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "google_calendar_client/kept")
             .apply {
                 setMethodCallHandler { call, result ->
-                    if (call.method == "take") {
-                        result.success(KeepEventsProvider.take(this@MainActivity))
-                    } else {
-                        result.notImplemented()
-                    }
+                    KeepEventsProvider.answer(this@MainActivity, call, result)
                 }
             }
         kept = ownKept

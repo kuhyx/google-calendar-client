@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:google_calendar_client/core/event.dart';
 import 'package:google_calendar_client/core/handed.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 
@@ -17,6 +19,27 @@ Future<void> takeKept(CalendarRepository repository) async {
     } on FormatException {
       repository.tell('The app $app sent events that cannot be read.');
     }
+  }
+  await _takeChosen(repository);
+}
+
+// The days he chose in his to-do app. Nobody sends them twice, so Android
+// forgets them only once they are saved here.
+Future<void> _takeChosen(CalendarRepository repository) async {
+  final texts = await _channel.invokeMapMethod<String, String>('chosen');
+  if (texts == null || texts.isEmpty) return;
+  await repository.choose({
+    for (final MapEntry(key: id, value: text) in texts.entries)
+      id: ?_daysIn(text),
+  });
+  await _channel.invokeMethod<void>('saved', texts);
+}
+
+Json? _daysIn(String text) {
+  try {
+    return jsonDecode(text) as Json;
+  } on FormatException {
+    return null;
   }
 }
 

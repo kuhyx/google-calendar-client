@@ -18,15 +18,23 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
   late World world;
   late Map<String, String> waiting;
+  late Map<String, String> chosen;
   Object? done;
 
   setUp(() {
     world = World();
     waiting = {};
+    chosen = {};
     done = null;
     messenger.setMockMethodCallHandler(channel, (call) async {
       if (call.method == 'done') {
         done = call.arguments;
+        return null;
+      }
+      if (call.method == 'chosen') return chosen;
+      if (call.method == 'saved') {
+        final saved = call.arguments as Map;
+        chosen.removeWhere((id, days) => saved[id] == days);
         return null;
       }
       final all = waiting;
@@ -90,6 +98,32 @@ void main() {
     world.google.offline = false;
     expect(await arrive(tester), went());
     expect(titles(), ['Pay PIT']);
+  });
+
+  testWidgets('the days he chose in his to-do app go on the event', (
+    tester,
+  ) async {
+    waiting = {books: due('ZUS', 28)};
+    chosen = {
+      '$books/ZUS': '{"starts":"2027-01-11","deadline":"2027-01-15"}',
+      '$books/VAT': 'no days',
+    };
+    final screen = Screen(tester, world);
+    await screen.start();
+    final event = world.google.accounts[me]!.events[me]!.values.single;
+    expect(event['extendedProperties'], {
+      'private': {
+        'keptBy': books,
+        'keptId': 'ZUS',
+        'myStarts': '2027-01-11',
+        'myDeadline': '2027-01-15',
+      },
+    });
+    expect(chosen, isEmpty);
+    await tester.tap(find.text('Pay ZUS').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Your days in Tasks'), findsOneWidget);
+    expect(find.text('From 11 Jan 2027, until 15 Jan 2027'), findsOneWidget);
   });
 
   testWidgets('it waits until Google was read', (tester) async {

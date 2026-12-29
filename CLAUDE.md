@@ -44,6 +44,9 @@ app. `README.md` says what it can do and how to register a build at Google.
 - The way back: `lib/sync/shared_tasks.dart` writes those events, and the finance scripts' duties, to
   `tasks.json` at each save, and `KeepEventsProvider.kt` (`tasks`) gives it to the owner's other
   apps. The app in `app/` of universal-todo-lock reads it: change them together.
+- The days he chooses there: `choose` of `KeepEventsProvider.kt` keeps them until `kept_inbox.dart`
+  put them on the event (`choosing` in `lib/sync/keep.dart`) as `myStarts` and `myDeadline` in the
+  private `extendedProperties`. The app that keeps the event does not know them and leaves them be.
 - An event can be a trip of OSM Transit: `trip`, the link of a `TripRoute` (package `trip_map`
   in `~/src/utils`), kept in pieces `trip0`, `trip1`... of 1024 characters in Google's private
   `extendedProperties`, as Google cuts longer ones. `trip_view.dart` shows its map and opens it

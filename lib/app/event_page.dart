@@ -13,6 +13,7 @@ import 'package:google_calendar_client/core/html_text.dart';
 import 'package:google_calendar_client/core/rule.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 import 'package:google_calendar_client/sync/draft.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_map/trip_map.dart';
 
@@ -83,6 +84,17 @@ class EventPage extends StatelessWidget {
         : Uri.https('www.openstreetmap.org', '/search', {'query': text});
   }
 
+  // The days he chose for it in his to-do app: "From 11 Jan 2027, until ...".
+  String get _chosen {
+    final text = [
+      for (final MapEntry(:key, value: name) in chosenDays.entries)
+        if (DateTime.tryParse(event.chosen[name] ?? '') case final day?)
+          DateFormat(key == 'starts' ? "'from' d MMM y" : "'until' d MMM y")
+              .format(day),
+    ].join(', ');
+    return text.isEmpty ? '' : text[0].toUpperCase() + text.substring(1);
+  }
+
   Future<void> _open(BuildContext context, Uri link) async {
     if (!await openLink(link) && context.mounted) {
       showError(context, 'Nothing here can open $link');
@@ -138,6 +150,12 @@ class EventPage extends StatelessWidget {
                 ? Text(rule?.describe() ?? 'Repeats')
                 : null,
           ),
+          if (_chosen case final days when days.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.checklist),
+              title: const Text('Your days in Tasks'),
+              subtitle: Text(days),
+            ),
           // Google takes no answer in a calendar that is only to look at.
           if (event.invitation case final invitation?
               when repository.answerer(event) != null)

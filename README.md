@@ -62,7 +62,9 @@ there too.
 Apps signed with the same key can also read what all of them keep here, and
 nothing else of the calendar: `tasks` of the provider
 `com.kuhy.google_calendar_client.keep`. The to-do app of `universal-todo-lock`
-does.
+does. There you can choose other days for a task: `choose` puts them on the
+event as `myStarts` and `myDeadline`, and its page here shows them. The event
+itself stays on its day.
 
 ## Without a screen
 

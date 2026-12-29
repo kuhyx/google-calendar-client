@@ -245,6 +245,13 @@ class CalendarRepository extends ChangeNotifier {
     ),
   );
 
+  /// Puts the days that the owner chose in his to-do app on the events, see
+  /// [choosing]. Done once they are saved here.
+  Future<void> choose(Map<String, Json> days) {
+    _do(choosing(days, _all));
+    return _saveOutbox();
+  }
+
   /// Changes [event] to [draft]. The number it returns is for [undo].
   int edit(
     CalEvent event,

@@ -72,6 +72,48 @@ void main() {
     expect(events().single.containsKey('extendedProperties'), isFalse);
   });
 
+  test(
+    'the days he chose go with a task, and an app does not undo them',
+    () async {
+      world.event(
+        'Prąd',
+        30,
+        9,
+        more: {'description': '[finanse-duty id=eon v=1a2b]\nDo 15.01.2027.'},
+      );
+      await repository.sync();
+      repository.keep(books, [due('ZUS', 29)]);
+      await repository.choose({
+        '$books/ZUS': {'starts': '2027-01-11', 'deadline': '2027-01-12'},
+        'finanse-duty/eon': {'starts': '2027-01-13'},
+        '$books/gone': {'starts': '2027-01-13'},
+      });
+      await repository.sync();
+      Object? own(String title) => switch (events().singleWhere(
+        (event) => event['summary'] == title,
+      )['extendedProperties']) {
+        {'private': final Json own} => own,
+        _ => null,
+      };
+      const kept = {'keptBy': books, 'keptId': 'ZUS'};
+      expect(own('ZUS'), {
+        ...kept,
+        'myStarts': '2027-01-11',
+        'myDeadline': '2027-01-12',
+      });
+      expect(own('Prąd'), {'myStarts': '2027-01-13'});
+
+      repository.keep(books, [due('ZUS', 30)]);
+      await repository.choose({
+        '$books/ZUS': {'deadline': null},
+        'finanse-duty/eon': {'starts': null, 'deadline': null},
+      });
+      await repository.sync();
+      expect(own('ZUS'), {...kept, 'myStarts': '2027-01-11'});
+      expect(own('Prąd'), isNull);
+    },
+  );
+
   test('a change that Google does not have yet is already in it', () async {
     repository.keep(books, [due('ZUS', 29), due('VAT', 30)]);
     await repository.sync();

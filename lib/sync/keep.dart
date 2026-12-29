@@ -34,3 +34,29 @@ List<Change> keeping(
         ...adding(Draft.handed(event, calendar, app: app), tellGuests: false),
   ];
 }
+
+/// What puts the days that the owner [chose] in his to-do app on the event of
+/// each task among [events]: by its `CalEvent.taskId` the days by their names
+/// in [chosenDays], null for one that is the app's again. What has no event any
+/// more is left out.
+List<Change> choosing(Map<String, Json> chose, Iterable<CalEvent> events) => [
+  for (final event in events)
+    if (chose[event.taskId] case final days?)
+      Change(
+        kind: ChangeKind.patch,
+        account: event.account,
+        calendar: event.calendar,
+        event: event.id,
+        title: event.title,
+        data: {
+          'fields': {
+            'extendedProperties': {
+              'private': {
+                for (final MapEntry(:key, value: name) in chosenDays.entries)
+                  if (days.containsKey(key)) name: days[key],
+              },
+            },
+          },
+        },
+      ),
+];
