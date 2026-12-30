@@ -53,9 +53,9 @@ class RepeatField extends StatelessWidget {
       spacing: AppSpacing.sm,
       children: [
         AppMenuField<String>(
-          key: ValueKey('$now'),
           initialValue: '${now ?? ''}',
-          decoration: const InputDecoration(labelText: 'Repeat'),
+          tooltip: 'Repeat',
+          showsLabel: true,
           items: [
             for (final MapEntry(:key, :value) in choices.entries)
               DropdownMenuItem(

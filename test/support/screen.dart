@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_calendar_client/app/calendar_app.dart';
 import 'package:google_calendar_client/app/look.dart';
@@ -72,9 +73,16 @@ class Screen {
     await tester.pump();
   }
 
-  /// Chooses [item] in the dropdown [label].
+  /// Chooses [item] in the menu field [label].
   Future<void> choose(String label, String item) async {
-    await reach(find.widgetWithText(InputDecorator, label));
+    await reach(
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (w) => w is AppMenuField && w.tooltip == label,
+        ),
+        matching: find.byType(OutlinedButton),
+      ),
+    );
     await tap(item);
   }
 

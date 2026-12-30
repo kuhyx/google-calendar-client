@@ -12,7 +12,7 @@ void main() {
     world.event('cake', 23, 12, calendar: home);
     final screen = Screen(tester, world);
     await screen.start();
-    await screen.tap('Open navigation menu');
+    await screen.tap('Calendars');
     await screen.tap('Home');
     expect(screen.box('cake'), findsNothing);
     await screen.tap('Home');
@@ -23,6 +23,7 @@ void main() {
     world.google.addAccount('job@x.pl');
     final screen = Screen(tester, world);
     await screen.start(width: 1200);
+    await screen.tap('Calendars');
     expect(find.text('Read Wed 23 Dec 2026, 12:00'), findsOneWidget);
     world.oauth.email = 'job@x.pl';
     await screen.tap('Add account');
@@ -48,11 +49,13 @@ void main() {
     world.google.offline = true;
     final screen = Screen(tester, world);
     await screen.start(width: 1200);
+    await screen.tap('Calendars');
     expect(find.text('Never read'), findsOneWidget);
     expect(find.textContaining('Offline'), findsOneWidget);
     world.google.offline = false;
     await screen.tap('Read again');
     expect(find.textContaining('Offline'), findsNothing);
+    await screen.back();
     world
       ..google.offline = true
       ..event('new', 23, 9);
@@ -69,6 +72,7 @@ void main() {
         findsOneWidget,
       );
     }
+    await screen.tap('Calendars');
     await screen.tap('Sign out of $me');
     expect(find.textContaining('2 of your changes'), findsOneWidget);
     await screen.tap('Cancel');

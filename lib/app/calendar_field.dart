@@ -31,18 +31,20 @@ class CalendarField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final all = [if (!choices.any(_isChosen)) value, ...choices];
-    return AppMenuField<CalendarInfo>(
+    final field = AppMenuField<CalendarInfo>(
       initialValue: all.firstWhere(_isChosen),
-      decoration: InputDecoration(labelText: 'Calendar', helperText: helper),
+      tooltip: 'Calendar',
+      showsLabel: true,
       items: [
         for (final calendar in all)
           DropdownMenuItem(
             value: calendar,
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               spacing: AppSpacing.sm,
               children: [
                 Icon(Icons.circle, size: 12, color: Color(calendar.color)),
-                Expanded(
+                Flexible(
                   child: Text(calendar.name, overflow: TextOverflow.ellipsis),
                 ),
               ],
@@ -53,6 +55,15 @@ class CalendarField extends StatelessWidget {
         null => null,
         final change => (calendar) => change(calendar!),
       },
+    );
+    if (helper == null) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.xs,
+      children: [
+        field,
+        Text(helper!, style: Theme.of(context).textTheme.bodySmall),
+      ],
     );
   }
 }

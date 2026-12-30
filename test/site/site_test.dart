@@ -132,13 +132,18 @@ void main() {
       CalendarApp(repository: siteRepository(), openLink: (_) async => true),
     );
     await tester.pumpAndSettle();
+    expect(Screen(tester, World()).box('Stand-up'), findsWidgets);
+    await tester.tap(find.byTooltip('Calendars'));
+    await tester.pumpAndSettle();
     final heading = tester.getRect(find.text('Kept in this browser'));
     final panel = tester.getRect(find.byType(SidePanel));
     expect(heading.top - panel.top, greaterThan(12));
-    expect(Screen(tester, World()).box('Stand-up'), findsWidgets);
     expect(find.text('Add account'), findsNothing);
     expect(find.text('Read again'), findsNothing);
     expect(find.byIcon(Icons.logout), findsNothing);
+    await tester.tapAt(const Offset(600, 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(SidePanel), findsNothing);
     await tester.tap(find.byTooltip('New event'));
     await tester.pumpAndSettle();
     expect(find.text('Place'), findsOneWidget);

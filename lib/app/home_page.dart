@@ -220,24 +220,7 @@ class _HomePageState extends State<HomePage> {
           autofocus: true,
           child: Scaffold(
             appBar: _bar(context, wide: wide),
-            drawer: wide
-                ? null
-                : Drawer(
-                    child: SafeArea(child: SidePanel(repository: _repository)),
-                  ),
-            body: SafeArea(
-              child: wide
-                  ? Row(
-                      children: [
-                        SizedBox(
-                          width: 280,
-                          child: SidePanel(repository: _repository),
-                        ),
-                        Expanded(child: body),
-                      ],
-                    )
-                  : body,
-            ),
+            body: SafeArea(child: body),
             floatingActionButton: FloatingActionButton(
               tooltip: 'New event',
               onPressed: _newHere,
@@ -266,7 +249,22 @@ class _HomePageState extends State<HomePage> {
       SingleActivator(key): action,
   };
 
+  Future<void> _calendars() => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => ListenableBuilder(
+      listenable: _repository,
+      builder: (_, _) => SidePanel(repository: _repository),
+    ),
+  );
+
   AppBar _bar(BuildContext context, {required bool wide}) => AppBar(
+    leading: IconButton(
+      tooltip: 'Calendars',
+      icon: const Icon(Icons.menu),
+      onPressed: _calendars,
+    ),
     titleSpacing: wide ? null : 0,
     title: TextButton(
       onPressed: _pickDay,
@@ -302,7 +300,7 @@ class _HomePageState extends State<HomePage> {
           onSelectionChanged: (views) => _show(views.single, _day),
         )
       else
-        AppMenuField<CalendarView>.small(
+        AppMenuField<CalendarView>(
           tooltip: 'View',
           initialValue: _view,
           items: [

@@ -5,7 +5,8 @@ import 'package:google_calendar_client/sync/accounts.dart';
 import 'package:google_calendar_client/sync/calendar_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The accounts and their calendars, to choose which are shown.
+/// The accounts and their calendars, to choose which are shown: the content of
+/// the sheet that opens from the top bar.
 class SidePanel extends StatelessWidget {
   /// Lists the calendars of [repository].
   const new({required this.repository, super.key});
@@ -24,7 +25,10 @@ class SidePanel extends StatelessWidget {
                 'that Google does not have yet are lost.',
       confirmLabel: 'Sign out',
     );
-    if (sure) await repository.signOut(account);
+    if (!sure) return;
+    await repository.signOut(account);
+    // Without an account there is only the page to sign in.
+    if (context.mounted && repository.accounts.isEmpty) Navigator.pop(context);
   }
 
   @override
@@ -33,6 +37,7 @@ class SidePanel extends StatelessWidget {
     final times = Times.of(context);
     return AppPanel(
       child: ListView(
+        shrinkWrap: true,
         children: [
           for (final account in repository.accounts) ...[
             Padding(
