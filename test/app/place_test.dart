@@ -117,10 +117,10 @@ void main() {
       final screen = Screen(tester, world);
       await screen.start();
       await screen.tap(screen.box('walk'));
-      expect(find.text('On the map'), findsOneWidget);
+      expect(find.text('Map'), findsOneWidget);
       expect(find.byIcon(Icons.place), findsNothing);
       expect(find.byType(CircleLayer), findsOneWidget);
-      expect(find.text('Somewhere here, tap for the spot'), findsOneWidget);
+      expect(find.text('Approximate'), findsOneWidget);
     });
 
     testWidgets('other places have no map', (tester) async {
@@ -149,7 +149,7 @@ void main() {
     testWidgets('a pasted link becomes a map', (tester) async {
       final screen = Screen(tester, world);
       await screen.start();
-      await screen.tap('New event');
+      await screen.tap('New');
       await screen.type('Title', 'party');
       await screen.type('Place', 'Zachodnia 47 $_short');
       await tester.pumpAndSettle();
@@ -175,7 +175,7 @@ void main() {
     testWidgets('a link typed by hand waits until it is whole', (tester) async {
       final screen = Screen(tester, world);
       await screen.start();
-      await screen.tap('New event');
+      await screen.tap('New');
       Future<void> byHand(String text) async {
         for (var i = 1; i <= text.length; i++) {
           await screen.type('Place', text.substring(0, i));
@@ -206,7 +206,7 @@ void main() {
       await screen.tap('Edit');
       expect(raw(), findsNothing);
       expect(find.byType(PlaceMap), findsOneWidget);
-      await screen.reach('Remove from the map');
+      await screen.reach('Remove');
       expect(find.byType(PlaceMap), findsNothing);
       await screen.tap('Save');
       expect(only()['location'], 'Zachodnia 47');

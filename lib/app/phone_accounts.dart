@@ -35,7 +35,7 @@ class AndroidAccounts implements PhoneAccounts {
       return token ?? (throw const SignInNeeded());
     } on PlatformException catch (error) {
       throw error.code == 'network'
-          ? const ApiException('Google cannot be reached.')
+          ? const ApiException('Unreachable')
           : const SignInNeeded();
     }
   }

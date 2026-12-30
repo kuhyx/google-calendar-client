@@ -51,7 +51,7 @@ class _AddAllPageState extends State<AddAllPage> {
   int get _count => widget.events.length;
 
   void _add() => Navigator.of(context).pop((
-    '$_count events added',
+    'Added $_count',
     widget.repository.addAll([
       for (final event in widget.events) Draft.handed(event, _calendar),
     ]),
@@ -61,9 +61,9 @@ class _AddAllPageState extends State<AddAllPage> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       leading: const CloseButton(),
-      title: Text('Add $_count events'),
+      title: Text('Add $_count'),
       actions: [
-        FilledButton(onPressed: _add, child: const Text('Add all')),
+        FilledButton(onPressed: _add, child: const Text('Add')),
         const SizedBox(width: AppSpacing.md),
       ],
     ),
@@ -79,7 +79,7 @@ class _AddAllPageState extends State<AddAllPage> {
         for (final (i, event) in widget.events.indexed)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(event.title.isEmpty ? '(No title)' : event.title),
+            title: Text(event.title.isEmpty ? 'Untitled' : event.title),
             subtitle: Text(_about(event)),
             trailing: switch (_trips[i]) {
               null => null,

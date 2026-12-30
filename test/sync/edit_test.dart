@@ -362,9 +362,7 @@ void main() {
     await pumpEventQueue();
     expect(shown(repository), before);
     expect(repository.local.changes, isEmpty);
-    expect(repository.local.notices, [
-      'Google did not take the change of “a”: Not yours',
-    ]);
+    expect(repository.local.notices, ['Rejected: “a” · Not yours']);
   });
 
   test('signing out while a change is sent forgets it', () async {

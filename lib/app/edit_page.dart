@@ -192,9 +192,9 @@ class _EditPageState extends State<EditPage> {
         .map((guest) => '${guest['email']}')
         .where((email) => !email.contains('@'));
     if (_end.isBefore(_start) || (_allDay && _end == _start)) {
-      return _complain('It ends before it starts.');
+      return _complain('Ends: ${Times.of(context).day(_end)}');
     }
-    if (wrong.isNotEmpty) return _complain('${wrong.first} is no address.');
+    if (wrong.isNotEmpty) return _complain('Invalid: ${wrong.first}');
     if (event != null && _mark() == _before) return Navigator.of(context).pop();
     final scope = _repeats
         ? await askScope(context, 'Change', one: !_newRule)
@@ -218,8 +218,8 @@ class _EditPageState extends State<EditPage> {
     if (_mark() != _before &&
         !await confirmDestructive(
           context,
-          title: 'Discard your changes?',
-          message: 'What you typed here is not saved.',
+          title: 'Discard?',
+          message: _title.text.isEmpty ? 'Unsaved' : _title.text,
           confirmLabel: 'Discard',
         )) {
       return;
@@ -240,7 +240,7 @@ class _EditPageState extends State<EditPage> {
         child: Scaffold(
           appBar: AppBar(
             leading: CloseButton(onPressed: _close),
-            title: Text(widget.event == null ? 'New event' : 'Edit event'),
+            title: Text(widget.event == null ? 'New' : 'Edit'),
             actions: [
               FilledButton(onPressed: _save, child: const Text('Save')),
               const SizedBox(width: AppSpacing.md),
@@ -271,7 +271,7 @@ class _EditPageState extends State<EditPage> {
     ),
     SwitchListTile(
       contentPadding: EdgeInsets.zero,
-      title: const Text('All day'),
+      title: const Text('All-day'),
       value: _allDay,
       onChanged: (on) => _wholeDays(on: on),
     ),
@@ -300,9 +300,18 @@ class _EditPageState extends State<EditPage> {
       child: TextField(
         controller: _place,
         onChanged: _placeTyped,
+        // A pasted Google Maps link becomes a map.
         decoration: const InputDecoration(
           labelText: 'Place',
-          helperText: 'A Google Maps link becomes a map.',
+          suffixIcon: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.link, size: 18),
+              Icon(Icons.arrow_right, size: 18),
+              Icon(Icons.map_outlined, size: 18),
+              SizedBox(width: 12),
+            ],
+          ),
         ),
       ),
     ),
@@ -318,7 +327,7 @@ class _EditPageState extends State<EditPage> {
         children: [
           PlaceMap(link),
           IconButton.filled(
-            tooltip: 'Remove from the map',
+            tooltip: 'Remove',
             icon: const Icon(Icons.close),
             onPressed: () => setState(() => _link = null),
           ),
@@ -383,7 +392,7 @@ class _EditPageState extends State<EditPage> {
       // Google moves events between calendars of one account only.
       (other) => widget.event == null || other.account == widget.event!.account,
     ),
-    helper: _repeats ? 'A repeating event stays in its calendar.' : null,
+    helper: _repeats ? 'Locked' : null,
     onChanged: _repeats
         ? null
         : (calendar) => setState(() => _calendar = calendar),
@@ -392,7 +401,7 @@ class _EditPageState extends State<EditPage> {
   Widget _colors(BuildContext context) => Wrap(
     children: [
       for (final (id, name, color) in [
-        (null, 'Colour of the calendar', _calendar.color),
+        (null, 'Default', _calendar.color),
         for (final MapEntry(:key, :value) in eventColors.entries)
           (key, value.$1, value.$2),
       ])

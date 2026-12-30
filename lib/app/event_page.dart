@@ -19,8 +19,8 @@ import 'package:trip_map/trip_map.dart';
 
 const Map<String, (IconData, String)> _answers = {
   'accepted': (Icons.check_circle_outline, 'comes'),
-  'declined': (Icons.cancel_outlined, 'does not come'),
-  'tentative': (Icons.help_outline, 'may come'),
+  'declined': (Icons.cancel_outlined, 'declined'),
+  'tentative': (Icons.help_outline, 'maybe'),
 };
 
 /// All there is to know about an event. Closes with a [Done] after a change.
@@ -97,7 +97,7 @@ class EventPage extends StatelessWidget {
 
   Future<void> _open(BuildContext context, Uri link) async {
     if (!await openLink(link) && context.mounted) {
-      showError(context, 'Nothing here can open $link');
+      showError(context, 'Failed: $link');
     }
   }
 
@@ -117,7 +117,7 @@ class EventPage extends StatelessWidget {
         actions: [
           if (event.json['htmlLink'] case final String link)
             IconButton(
-              tooltip: 'Open in Google Calendar',
+              tooltip: 'Browser',
               icon: const Icon(Icons.open_in_new),
               onPressed: () => _open(context, Uri.parse(link)),
             ),
@@ -156,7 +156,7 @@ class EventPage extends StatelessWidget {
           if (_chosen case final days when days.isNotEmpty)
             ListTile(
               leading: const Icon(Icons.checklist),
-              title: const Text('Your days in Tasks'),
+              title: const Text('Tasks'),
               subtitle: Text(days),
             ),
           // Google takes no answer in a calendar that is only to look at.
@@ -164,7 +164,7 @@ class EventPage extends StatelessWidget {
               when repository.answerer(event) != null)
             ListTile(
               leading: const Icon(Icons.how_to_reg_outlined),
-              title: const Text('Are you coming?'),
+              title: const Text('Coming?'),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -195,16 +195,16 @@ class EventPage extends StatelessWidget {
           if (event.call case final call?)
             ListTile(
               leading: const Icon(Icons.videocam_outlined),
-              title: const Text('Join the video call'),
+              title: const Text('Join'),
               subtitle: Text(call),
               onTap: () => _open(context, Uri.parse(call)),
             ),
           if (event.location.isNotEmpty)
             ListTile(
               leading: const Icon(Icons.place_outlined),
-              title: Text(name.isEmpty ? 'On the map' : name),
+              title: Text(name.isEmpty ? 'Map' : name),
               subtitle: link != null && link.rough
-                  ? const Text('Somewhere here, tap for the spot')
+                  ? const Text('Approximate')
                   : null,
               onTap: () => _open(context, _place),
             ),
@@ -236,8 +236,7 @@ class EventPage extends StatelessWidget {
 
   static Widget _guest(Json guest) {
     final (icon, answer) =
-        _answers[guest['responseStatus']] ??
-        (Icons.person_outline, 'has not answered');
+        _answers[guest['responseStatus']] ?? (Icons.person_outline, 'pending');
     final email = '${guest['email']}';
     return ListTile(
       leading: Icon(icon),
@@ -245,7 +244,7 @@ class EventPage extends StatelessWidget {
       subtitle: Text(
         [
           if (guest['displayName'] != null) email,
-          if (guest['organizer'] == true) 'organizes it',
+          if (guest['organizer'] == true) 'organizer',
           answer,
         ].join(' · '),
       ),

@@ -99,16 +99,13 @@ void main() {
         unawaited(http.get(back).then(pages.add));
         return true;
       }),
-      failure('Google did not get your consent.'),
+      failure('Declined'),
     );
   });
 
   test('every box has to be ticked', () async {
     google.granted = scopes.first;
-    await expectLater(
-      oauth.signIn(app, agree),
-      failure('The app needs every box on the Google page ticked. Try again.'),
-    );
+    await expectLater(oauth.signIn(app, agree), failure('Unticked'));
   });
 
   test('the sign-in ends without a browser or an answer', () async {
@@ -117,10 +114,7 @@ void main() {
       servers: oauth.servers,
       patience: const Duration(milliseconds: 20),
     );
-    await expectLater(
-      hasty.signIn(app, (_) async => true),
-      failure('The sign-in took too long. Try again.'),
-    );
+    await expectLater(hasty.signIn(app, (_) async => true), failure('Timeout'));
   });
 
   group('on a phone', () {
@@ -234,7 +228,7 @@ void main() {
       expect(await phone.signIn(app, agree), 'refresh-$me');
       await expectLater(
         phone.signIn(app, (_) async => false),
-        failure('No browser could be opened.'),
+        failure('Browserless'),
       );
     });
 
@@ -242,7 +236,7 @@ void main() {
       final asked = Completer<void>();
       final first = expectLater(
         phone.signIn(app, (_) async => false, elsewhere: asked.complete),
-        failure('The sign-in took too long. Try again.'),
+        failure('Timeout'),
       );
       await asked.future;
       expect(await phone.signIn(app, agree), 'refresh-$me');
@@ -267,7 +261,7 @@ void main() {
   test('a computer needs a browser of its own', () async {
     await expectLater(
       oauth.signIn(app, (_) async => false),
-      failure('No browser could be opened.'),
+      failure('Browserless'),
     );
   });
 
@@ -290,12 +284,9 @@ void main() {
   test('a token server in trouble can be asked again', () async {
     final token = oauth.tokens(app, 'refresh-$me');
     google.meddle = (_) => http.Response('', 502);
-    await expectLater(token(), failure('Google answered with error 502.'));
+    await expectLater(token(), failure('Error 502'));
     google.meddle = (_) => http.Response('{"error": "invalid_client"}', 401);
-    await expectLater(
-      token(),
-      failure('Google refused the sign-in: invalid_client'),
-    );
+    await expectLater(token(), failure('Refused: invalid_client'));
     google.meddle = null;
     expect(await token(), startsWith(me));
   });

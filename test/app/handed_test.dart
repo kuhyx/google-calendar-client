@@ -91,7 +91,7 @@ void main() {
     expect(find.byType(EditPage), findsNothing);
     await hand(tester, [walk, drive]);
     expect(find.byType(AddAllPage), findsOneWidget);
-    expect(find.text('Add 2 events'), findsOneWidget);
+    expect(find.text('Add 2'), findsOneWidget);
     expect(find.text('Walk to Szramka'), findsOneWidget);
     expect(find.text('Thu 24 Dec 2026, 09:00 – 09:20\nHome'), findsOneWidget);
     // The link to the map is not for reading.
@@ -101,9 +101,9 @@ void main() {
     );
 
     await screen.choose('Calendar', 'Home');
-    await screen.tap('Add all');
+    await screen.tap('Add');
     expect(find.byType(AddAllPage), findsNothing);
-    expect(find.text('2 events added'), findsOneWidget);
+    expect(find.text('Added 2'), findsOneWidget);
     expect(kept(), isEmpty);
     expect(kept(home).map((event) => event['summary']), [
       'Walk to Szramka',
@@ -133,7 +133,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    await screen.tap('Add all');
+    await screen.tap('Add');
     expect(kept().last['recurrence'], [
       'RRULE:FREQ=WEEKLY;UNTIL=20270930T215959Z',
     ]);
@@ -173,10 +173,7 @@ void main() {
     await screen.start();
     await hand(tester, [walk]);
     expect(find.byType(EditPage), findsNothing);
-    expect(
-      find.text('You have no calendar that you may write to.'),
-      findsOneWidget,
-    );
+    expect(find.text('Read-only'), findsOneWidget);
   });
 
   testWidgets('what cannot be read is told', (tester) async {
@@ -184,10 +181,7 @@ void main() {
     final screen = Screen(tester, world);
     await screen.start();
     expect(find.byType(EditPage), findsNothing);
-    expect(
-      find.text('The other app sent events that cannot be read.'),
-      findsOneWidget,
-    );
+    expect(find.text('Unreadable'), findsOneWidget);
   });
 
   group('reading', () {

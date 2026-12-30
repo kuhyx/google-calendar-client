@@ -18,7 +18,7 @@ Future<void> signIn(
   // minutes later, is of no interest.
   final number = ++_tries;
   final messenger = ScaffoldMessenger.of(context);
-  showToast(context, 'Go on in the window that opens.');
+  showToast(context, 'Browser…');
   final navigator = Navigator.of(context, rootNavigator: true);
   // Stays up until the sign-in ends: it takes minutes to do what it says.
   DialogRoute<void>? help;
@@ -35,10 +35,9 @@ Future<void> signIn(
     final route = help = DialogRoute<void>(
       context: context,
       builder: (context) => AlertDialog(
-        content: const Text(
-          'No browser here. Connect this device to a computer and run '
-          'scripts/sign_in_phone.sh there: it opens the page of Google.',
-        ),
+        icon: const Icon(Icons.usb),
+        title: const Text('Computer'),
+        content: const SelectableText('scripts/sign_in_phone.sh'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -91,7 +90,7 @@ class _WelcomePageState extends State<WelcomePage> {
     if (_unregistered) {
       final app = (id: _id.text.trim(), secret: _secret.text.trim());
       if (app.id.isEmpty || app.secret.isEmpty) {
-        showError(context, 'Both the client ID and the secret are needed.');
+        showError(context, 'Empty');
         return;
       }
       widget.repository.signedIn.app = app;
@@ -113,35 +112,28 @@ class _WelcomePageState extends State<WelcomePage> {
               size: 72,
               color: Theme.of(context).colorScheme.primary,
             ),
-            Text(
-              'Your Google calendars',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const Text(
-              'See, add, change and remove events, also without a network. '
-              'They go straight between this device and Google.',
-              textAlign: TextAlign.center,
-            ),
+            Text('Calendars', style: Theme.of(context).textTheme.titleLarge),
             if (_unregistered) ...[
               LinkText(
-                'This build has no registration at Google yet. Make an OAuth '
-                'client of the type “Desktop app” at '
-                'https://console.cloud.google.com/apis/credentials and put it '
-                'here.',
+                'https://console.cloud.google.com/apis/credentials',
                 openLink: widget.openLink,
               ),
               TextField(
                 controller: _id,
-                decoration: const InputDecoration(labelText: 'Client ID'),
+                decoration: const InputDecoration(
+                  labelText: 'ID',
+                  helperText: 'Desktop',
+                ),
               ),
               TextField(
                 controller: _secret,
-                decoration: const InputDecoration(labelText: 'Client secret'),
+                decoration: const InputDecoration(labelText: 'Secret'),
               ),
             ],
-            FilledButton(
+            FilledButton.icon(
               onPressed: _signIn,
-              child: const Text('Sign in with Google'),
+              icon: const Icon(Icons.login),
+              label: const Text('Google'),
             ),
           ],
         ),

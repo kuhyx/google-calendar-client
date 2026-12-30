@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 
 import '../support/screen.dart';
 import '../support/world.dart';
@@ -31,14 +32,11 @@ void main() {
       ..event('lunch', 23, 12);
     final screen = Screen(tester, world);
     await screen.start();
-    expect(
-      find.text('Google asks you to sign in to $me again.'),
-      findsOneWidget,
-    );
+    expect(find.widgetWithIcon(Row, Icons.lock_outline), findsOneWidget);
     world.google.revoked.clear();
-    await screen.tap('Sign in');
+    await screen.tap('Login');
     expect(world.oauth.hints, [me]);
-    expect(find.textContaining('Google asks you'), findsNothing);
+    expect(find.byIcon(Icons.lock_outline), findsNothing);
     expect(screen.box('lunch'), findsOneWidget);
   });
 
@@ -63,10 +61,10 @@ void main() {
     world.google.meddle = (request) => request.method == 'POST'
         ? refusal(403, 'rateLimitExceeded', 'Slow down')
         : null;
-    await screen.tap('New event');
+    await screen.tap('New');
     await screen.type('Title', 'cake');
     await screen.tap('Save');
-    expect(find.textContaining('1 change waits to be sent'), findsOneWidget);
+    expect(find.textContaining('1 unsent'), findsOneWidget);
     expect(screen.box('cake'), findsOneWidget);
 
     world.google.meddle = (request) => request.method == 'POST'

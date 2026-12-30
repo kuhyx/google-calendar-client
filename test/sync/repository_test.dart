@@ -115,7 +115,7 @@ void main() {
         : null;
     await repository.sync();
     expect(shown(repository), ['a 23 09:00']);
-    expect(repository.problems['Home'], startsWith('Google sent something'));
+    expect(repository.problems['Home'], startsWith('Unexpected'));
     world.google.meddle = null;
     await repository.sync();
     expect(repository.problems, isEmpty);
@@ -251,7 +251,7 @@ void main() {
       ..outbox.text = 'x';
     final repository = await world.start();
     expect(repository.problems, {'Keyring': 'It is locked.'});
-    expect(repository.local.notices.single, contains('damaged'));
+    expect(repository.local.notices.single, contains('Lost?'));
     await repository.sync();
     expect(repository.problems, isNotEmpty);
     await repository.dismissNotices();

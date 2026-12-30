@@ -126,7 +126,7 @@ class _HomePageState extends State<HomePage> {
   CalendarInfo? _target() {
     final calendar = _repository.writable.firstOrNull;
     if (calendar == null) {
-      showError(context, 'You have no calendar that you may write to.');
+      showError(context, 'Read-only');
     }
     return calendar;
   }
@@ -138,7 +138,7 @@ class _HomePageState extends State<HomePage> {
     try {
       events = readHanded(text, _repository.now());
     } on FormatException {
-      showError(context, 'The other app sent events that cannot be read.');
+      showError(context, 'Unreadable');
       return;
     }
     final calendar = _target();
@@ -222,7 +222,7 @@ class _HomePageState extends State<HomePage> {
             appBar: _bar(context, wide: wide),
             body: SafeArea(child: body),
             floatingActionButton: FloatingActionButton(
-              tooltip: 'New event',
+              tooltip: 'New',
               onPressed: _newHere,
               child: const Icon(Icons.add),
             ),

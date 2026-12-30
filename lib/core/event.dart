@@ -133,7 +133,7 @@ class CalEvent {
   String get title => switch (json['summary']) {
     final String text when text.isNotEmpty => text,
     // Calendars that only share busy times name nothing.
-    _ => json['visibility'] == 'private' ? 'Busy' : '(No title)',
+    _ => json['visibility'] == 'private' ? 'Busy' : 'Untitled',
   };
 
   /// Whether it takes whole days.

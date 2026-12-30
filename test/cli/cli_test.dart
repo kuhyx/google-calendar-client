@@ -134,7 +134,7 @@ void main() {
     test('puts an event with reminders into the main calendar', () async {
       final lines = await ok([
         'add',
-        'Sign in',
+        'Login',
         '--at=2026-12-28 18:00',
         '--minutes=15',
         '--place=Warsaw',
@@ -143,9 +143,7 @@ void main() {
         '--popup=60',
         '--mail=0',
       ]);
-      expect(lines, [
-        startsWith('2026-12-28 18:00  Sign in  Warsaw  me@x.pl  '),
-      ]);
+      expect(lines, [startsWith('2026-12-28 18:00  Login  Warsaw  me@x.pl  ')]);
       final event = CalEvent(me, me, world.at(id(lines))!);
       expect(event.end, DateTime(2026, 12, 28, 18, 15));
       expect(event.description, 'claude auth login');
@@ -270,6 +268,6 @@ void main() {
   test('no network is told', () async {
     world.google.offline = true;
     expect(await run(['calendars']), 1);
-    expect(told, ['Google cannot be reached.']);
+    expect(told, ['Unreachable']);
   });
 }

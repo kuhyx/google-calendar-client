@@ -43,16 +43,13 @@ void main() {
     await screen.tap(screen.box('dinner'));
     expect(find.text('Wed 23 Dec 2026, 18:00 – 19:00'), findsOneWidget);
     expect(find.text('comes'), findsOneWidget);
-    expect(
-      find.text('ann@x.pl · organizes it · does not come'),
-      findsOneWidget,
-    );
-    expect(find.text('may come'), findsOneWidget);
+    expect(find.text('ann@x.pl · organizer · declined'), findsOneWidget);
+    expect(find.text('maybe'), findsOneWidget);
     await screen.reach('cy@x.pl');
-    expect(find.text('has not answered'), findsOneWidget);
+    expect(find.text('pending'), findsOneWidget);
 
-    await screen.reach('Join the video call');
-    await screen.reach('Open in Google Calendar');
+    await screen.reach('Join');
+    await screen.reach('Browser');
     await screen.reach('Rynek 1, Kraków');
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     await screen.tap('Rynek 1, Kraków');
@@ -74,11 +71,8 @@ void main() {
     ]);
 
     screen.linkWorks = false;
-    await screen.reach('Join the video call');
-    expect(
-      find.text('Nothing here can open https://meet.google.com/abc'),
-      findsOneWidget,
-    );
+    await screen.reach('Join');
+    expect(find.text('Failed: https://meet.google.com/abc'), findsOneWidget);
   });
 
   testWidgets('a place that is a link opens as one', (tester) async {
@@ -143,7 +137,7 @@ void main() {
     final screen = Screen(tester, world);
     await screen.start();
     await screen.tap(screen.box('talk'));
-    expect(find.text('Are you coming?'), findsOneWidget);
+    expect(find.text('Coming?'), findsOneWidget);
     expect(answer(tester), isEmpty);
     await screen.tap('No');
     expect(find.byType(EventPage), findsNothing);
@@ -165,7 +159,7 @@ void main() {
     final screen = Screen(tester, world);
     await screen.start();
     await screen.tap(screen.box('lunch'));
-    expect(find.text('Are you coming?'), findsNothing);
+    expect(find.text('Coming?'), findsNothing);
   });
 
   testWidgets('one day of an invitation is answered, or all', (tester) async {
@@ -174,13 +168,13 @@ void main() {
     await screen.start();
     await screen.tap(screen.box('gym').at(1));
     await screen.tap('Yes');
-    expect(find.text('Answer a repeating event'), findsOneWidget);
-    expect(find.text('This day and all after it'), findsNothing);
+    expect(find.text('Answer'), findsOneWidget);
+    expect(find.text('Following'), findsNothing);
     await screen.press(LogicalKeyboardKey.escape);
     expect(find.byType(EventPage), findsOneWidget);
     expect(answer(tester), isEmpty);
     await screen.tap('Yes');
-    await screen.tap('All days');
+    await screen.tap('All');
     expect(said('gym'), 'accepted');
   });
 
@@ -198,7 +192,7 @@ void main() {
     await screen.start();
     await screen.tap(screen.box('talk'));
     expect(find.byType(EventPage), findsOneWidget);
-    expect(find.text('Are you coming?'), findsNothing);
+    expect(find.text('Coming?'), findsNothing);
     expect(find.text('Yes'), findsNothing);
     // Who comes is still there to read.
     expect(find.text(job), findsWidgets);
@@ -213,7 +207,7 @@ void main() {
     await screen.repository.show(screen.repository.answerer(event)!, on: false);
     await tester.pumpAndSettle();
     await screen.tap(screen.box('talk'));
-    expect(find.text('Are you coming?'), findsOneWidget);
+    expect(find.text('Coming?'), findsOneWidget);
     await screen.tap('No');
     expect(find.byType(EventPage), findsNothing);
     expect(said('talk', job), 'declined');
@@ -270,15 +264,15 @@ void main() {
     await screen.press(LogicalKeyboardKey.escape);
     expect(find.byType(EventPage), findsOneWidget);
     await screen.tap('Delete');
-    await screen.tap('Only this day');
+    await screen.tap('This');
     expect(screen.box('gym'), findsNWidgets(4));
     await screen.tap(screen.box('gym').at(1));
     await screen.tap('Delete');
-    await screen.tap('This day and all after it');
+    await screen.tap('Following');
     expect(screen.box('gym'), findsOneWidget);
     await screen.tap(screen.box('gym'));
     await screen.tap('Delete');
-    await screen.tap('All days');
+    await screen.tap('All');
     expect(screen.box('gym'), findsNothing);
   });
 
@@ -298,10 +292,10 @@ void main() {
     await screen.tap('Cancel');
     expect(find.byType(EventPage), findsOneWidget);
     await screen.tap('Delete');
-    await screen.tap('Tell them');
+    await screen.tap('Notify');
     await screen.tap(screen.box('b'));
     await screen.tap('Delete');
-    await screen.tap('Do not tell');
+    await screen.tap('Silent');
     expect(
       [
         for (final url in world.google.urls)

@@ -92,9 +92,7 @@ class CalendarRepository extends ChangeNotifier {
     try {
       await local.load();
     } on FormatException {
-      local.notices.add(
-        'The saved copy was damaged. Changes that were not sent may be lost.',
-      );
+      local.notices.add('↑ Lost?');
     }
     try {
       await signedIn.load();
@@ -320,7 +318,7 @@ class CalendarRepository extends ChangeNotifier {
       await local.saveTasks(_all, signedIn: signedIn.usable);
       problems.remove(_device);
     } on Exception catch (error) {
-      problems[_device] = 'Nothing can be saved: $error';
+      problems[_device] = 'Unsaved: $error';
       _changed();
     }
   }
@@ -379,7 +377,7 @@ class CalendarRepository extends ChangeNotifier {
       case ApiException(:final message):
         problems[about] = message;
       default:
-        problems[about] = 'Google sent something unexpected: $error';
+        problems[about] = 'Unexpected: $error';
     }
   }
 
@@ -409,9 +407,7 @@ class CalendarRepository extends ChangeNotifier {
           _failed(account, account.email, error);
           break;
         }
-        local.notices.add(
-          'Google did not take the change of “${change.title}”: $error',
-        );
+        local.notices.add('Rejected: “${change.title}” · $error');
       } finally {
         _sending.remove(change);
       }

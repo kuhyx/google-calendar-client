@@ -47,7 +47,7 @@ class ScheduleView extends StatelessWidget {
           ? Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Text(
-                'Nothing more until ${Times.of(context).day(to)}',
+                'Until ${Times.of(context).day(to)}',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelMedium,
               ),
@@ -104,7 +104,7 @@ class ScheduleView extends StatelessWidget {
                   if (events.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
-                      child: Text('Nothing planned', style: small),
+                      child: Text('Free', style: small),
                     ),
                   for (final event in events) _event(context, day, event),
                 ],
@@ -122,8 +122,8 @@ class ScheduleView extends StatelessWidget {
     final days = daysBetween(event.start, lastDayOf(event)) + 1;
     final time = event.spansDays
         ? days == 1
-              ? 'All day'
-              : 'Day ${daysBetween(event.start, day) + 1} of $days'
+              ? 'All-day'
+              : 'Day ${daysBetween(event.start, day) + 1}/$days'
         : '${times.time(event.start)} – ${times.time(event.end)}';
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),

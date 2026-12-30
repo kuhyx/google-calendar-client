@@ -41,7 +41,7 @@ class ApiException implements Exception {
 /// The account has to sign in again.
 class SignInNeeded extends ApiException {
   /// Google no longer takes the kept sign-in.
-  const new() : super('Google asks you to sign in again.', status: 401);
+  const new() : super('Expired', status: 401);
 }
 
 /// Sends [request]; no answer becomes an [ApiException].
@@ -55,7 +55,7 @@ Future<http.Response> sendRequest(
         .then(http.Response.fromStream)
         .timeout(const Duration(seconds: 30));
   } on Exception {
-    throw const ApiException('Google cannot be reached.');
+    throw const ApiException('Unreachable');
   }
 }
 
@@ -101,7 +101,7 @@ class CalendarApi {
       return text.isEmpty ? {} : jsonDecode(text) as Json;
     } on FormatException {
       // The login page of a hotel's network, for example.
-      throw const ApiException('Google cannot be reached.');
+      throw const ApiException('Unreachable');
     }
   }
 
@@ -115,10 +115,7 @@ class CalendarApi {
         reason: (first?['reason'] ?? '') as String,
       );
     } on Object {
-      return ApiException(
-        'Google answered with error $status.',
-        status: status,
-      );
+      return ApiException('Error $status', status: status);
     }
   }
 

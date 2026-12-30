@@ -71,7 +71,7 @@ void main() {
     expect(routes(tester).single.link, walk.link);
     // The spot where it starts is on that map too.
     expect(find.byType(PlaceMap), findsNothing);
-    await screen.reach('Open in Transit');
+    await screen.reach('Transit');
     expect(screen.opened, [walk.link]);
 
     await screen.tap('Save');
@@ -87,15 +87,15 @@ void main() {
   testWidgets('a phone without Transit gets a web page', (tester) async {
     await hand(tester, [_event('Walk to Szramka', walk)]);
     screen.linkWorks = false;
-    await screen.reach('Open in Transit');
+    await screen.reach('Transit');
     expect(screen.opened, [walk.link, walk.webLink]);
-    expect(find.textContaining('Nothing here can open'), findsOneWidget);
+    expect(find.textContaining('Failed: '), findsOneWidget);
   });
 
   testWidgets('a computer opens the web page at once', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     await hand(tester, [_event('Walk to Szramka', walk)]);
-    await screen.reach('Open the trip');
+    await screen.reach('Trip');
     expect(screen.opened, [walk.webLink]);
     debugDefaultTargetPlatformOverride = null;
   });
@@ -126,7 +126,7 @@ void main() {
     final route = routes(tester).single;
     expect(route.to.name, 'AI Clearing');
     expect(route.start, DateTime(2026, 12, 25, 9));
-    await screen.reach('Open in Transit');
+    await screen.reach('Transit');
     expect(screen.opened, [route.link]);
     // To look at it changes nothing at Google.
     expect(world.at('Praca'), isNot(contains('extendedProperties')));
@@ -155,7 +155,7 @@ void main() {
 
   testWidgets('a trip can be taken off an event', (tester) async {
     await hand(tester, [_event('Walk to Szramka', walk)]);
-    await screen.reach('Remove the trip');
+    await screen.reach('Remove');
     expect(find.byType(TripMap), findsNothing);
     expect(find.byType(PlaceMap), findsOneWidget);
     await screen.tap('Save');
@@ -175,8 +175,8 @@ void main() {
       walk.link,
       further.link,
     ]);
-    expect(find.byTooltip('Open in Transit'), findsNWidgets(2));
-    await screen.reach(find.byTooltip('Open in Transit').last);
+    expect(find.byTooltip('Transit'), findsNWidgets(2));
+    await screen.reach(find.byTooltip('Transit').last);
     expect(screen.opened, [further.link]);
   });
 }

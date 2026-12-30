@@ -88,25 +88,16 @@ void main() {
     expect(await api.calendars(), hasLength(1));
     expect(seen, [false, true]);
     google.meddle = (_) => http.Response('', 401);
-    await expectLater(
-      api.calendars(),
-      failure('Google answered with error 401.', transient: true),
-    );
+    await expectLater(api.calendars(), failure('Error 401', transient: true));
   });
 
   test('no network, and pages that are not Google, can be tried again', () {
     google.offline = true;
-    expect(
-      api.calendars(),
-      failure('Google cannot be reached.', transient: true),
-    );
+    expect(api.calendars(), failure('Unreachable', transient: true));
     google
       ..offline = false
       ..meddle = (_) => http.Response('<html>Hotel login', 200);
-    expect(
-      api.calendars(),
-      failure('Google cannot be reached.', transient: true),
-    );
+    expect(api.calendars(), failure('Unreachable', transient: true));
   });
 
   test('what Google says about a refusal is passed on', () async {

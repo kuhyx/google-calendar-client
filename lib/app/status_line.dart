@@ -27,8 +27,9 @@ class StatusLine extends StatelessWidget {
         if (account.signInNeeded)
           _row(
             context,
-            'Google asks you to sign in to ${account.email} again.',
-            action: 'Sign in',
+            account.email,
+            icon: Icons.lock_outline,
+            action: 'Login',
             onAction: () => signIn(context, repository, hint: account.email),
           ),
       if (repository.offline)
@@ -36,16 +37,17 @@ class StatusLine extends StatelessWidget {
           context,
           [
             'Offline',
-            if (readAt != null)
-              'as of ${times.day(readAt)}, ${times.time(readAt)}',
-            if (waiting > 0) _wait(waiting),
+            if (readAt != null) '${times.day(readAt)}, ${times.time(readAt)}',
+            if (waiting > 0) '↑$waiting',
           ].join(' · '),
+          icon: Icons.cloud_off_outlined,
         )
       else if (waiting > 0 && !repository.busy)
-        _row(context, _wait(waiting)),
+        _row(context, '$waiting unsent', icon: Icons.cloud_upload_outlined),
       for (final MapEntry(:key, :value) in repository.problems.entries)
-        _row(context, '$key: $value'),
-      for (final notice in repository.notices) _row(context, notice),
+        _row(context, '$key: $value', icon: Icons.error_outline),
+      for (final notice in repository.notices)
+        _row(context, notice, icon: Icons.info_outline),
       if (repository.notices.isNotEmpty)
         Align(
           alignment: Alignment.centerRight,
@@ -71,17 +73,16 @@ class StatusLine extends StatelessWidget {
     );
   }
 
-  static String _wait(int changes) => changes == 1
-      ? '1 change waits to be sent'
-      : '$changes changes wait to be sent';
-
   Widget _row(
     BuildContext context,
     String text, {
+    required IconData icon,
     String action = '',
     VoidCallback? onAction,
   }) => Row(
     children: [
+      Icon(icon, size: 16),
+      const SizedBox(width: AppSpacing.sm),
       Expanded(
         child: LinkText(
           text,

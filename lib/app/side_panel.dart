@@ -18,12 +18,11 @@ class SidePanel extends StatelessWidget {
     final waiting = repository.changesOf(account);
     final sure = await confirmDestructive(
       context,
-      title: 'Sign out of ${account.email}?',
+      title: 'Logout?',
       message: waiting == 0
-          ? 'Its calendars go from this device. Google keeps them.'
-          : 'Its calendars go from this device, and $waiting of your changes '
-                'that Google does not have yet are lost.',
-      confirmLabel: 'Sign out',
+          ? account.email
+          : '${account.email} · $waiting unsent',
+      confirmLabel: 'Logout',
     );
     if (!sure) return;
     await repository.signOut(account);
@@ -55,7 +54,7 @@ class SidePanel extends StatelessWidget {
                     const SizedBox(height: kMinInteractiveDimension)
                   else
                     IconButton(
-                      tooltip: 'Sign out of ${account.email}',
+                      tooltip: 'Logout',
                       icon: const Icon(Icons.logout, size: 20),
                       onPressed: () => _signOut(context, account),
                     ),
@@ -76,18 +75,18 @@ class SidePanel extends StatelessWidget {
             const Divider(),
             ListTile(
               leading: const Icon(Icons.person_add_outlined),
-              title: const Text('Add account'),
+              title: const Text('Add'),
               onTap: () => signIn(context, repository),
             ),
             ListTile(
               leading: const Icon(Icons.sync),
-              title: const Text('Read again'),
+              title: const Text('Sync'),
               subtitle: Text(
                 repository.busy
                     ? 'Reading…'
                     : readAt == null
-                    ? 'Never read'
-                    : 'Read ${times.day(readAt)}, ${times.time(readAt)}',
+                    ? 'Never'
+                    : '${times.day(readAt)}, ${times.time(readAt)}',
               ),
               onTap: repository.sync,
             ),

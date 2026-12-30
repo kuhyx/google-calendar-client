@@ -34,7 +34,7 @@ class RepeatField extends StatelessWidget {
       initialDate: rule.until ?? addDays(start, 28),
       firstDate: dayOf(start),
       lastDate: DateTime(start.year + 50),
-      helpText: 'Last day',
+      helpText: 'Until',
     );
     if (day != null) onChanged(rule.endingOn(day, allDay: allDay));
   }
@@ -44,7 +44,7 @@ class RepeatField extends StatelessWidget {
     final now = rule;
     // One's own rule is in the list too, if it is none of the usual ones.
     final choices = {
-      '': 'Does not repeat',
+      '': 'Never',
       for (final usual in [...usualRules(start), ?now])
         '$usual': usual.describe(),
     };
@@ -70,7 +70,7 @@ class RepeatField extends StatelessWidget {
           Row(
             children: [
               IconButton(
-                tooltip: 'More often',
+                tooltip: 'Fewer',
                 icon: const Icon(Icons.remove),
                 onPressed: now.interval == 1
                     ? null
@@ -82,7 +82,7 @@ class RepeatField extends StatelessWidget {
                     : 'Every ${now.interval} ${now.units}',
               ),
               IconButton(
-                tooltip: 'Less often',
+                tooltip: 'More',
                 icon: const Icon(Icons.add),
                 onPressed: () => onChanged(now.every(now.interval + 1)),
               ),
@@ -102,13 +102,13 @@ class RepeatField extends StatelessWidget {
                     (final until?, _) =>
                       'Until ${Times.of(context).day(until)}',
                     (_, final count?) => '$count times',
-                    _ => 'No end',
+                    _ => 'Forever',
                   }),
                 ),
               ),
               if (now.until != null || now.count != null)
                 IconButton(
-                  tooltip: 'No end',
+                  tooltip: 'Forever',
                   icon: const Icon(Icons.clear),
                   onPressed: () =>
                       onChanged(now.endingOn(null, allDay: allDay)),

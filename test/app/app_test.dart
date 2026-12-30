@@ -28,7 +28,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();
-    expect(find.text('Sign in with Google'), findsOneWidget);
+    expect(find.text('Google'), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;
   });
 
@@ -37,7 +37,7 @@ void main() {
     final screen = Screen(tester, world);
     await screen.start(signedIn: false);
     expect(find.byType(TextField), findsNothing);
-    await screen.tap('Sign in with Google');
+    await screen.tap('Google');
     expect(find.byType(HomePage), findsOneWidget);
     expect(screen.box('lunch'), findsOneWidget);
   });
@@ -64,22 +64,22 @@ void main() {
     final screen = Screen(tester, world);
     await screen.start(signedIn: false);
     world.oauth.email = null;
-    await screen.tap('Sign in with Google');
-    expect(find.text('Google did not get your consent.'), findsOneWidget);
+    await screen.tap('Google');
+    expect(find.text('Declined'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
 
     final late = Completer<void>();
     world.oauth.wait = late.future;
-    await screen.tap('Sign in with Google');
+    await screen.tap('Google');
     world.oauth
       ..email = me
       ..wait = null;
-    await screen.tap('Sign in with Google');
+    await screen.tap('Google');
     expect(find.byType(HomePage), findsOneWidget);
     late.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Google did not get your consent.'), findsNothing);
+    expect(find.text('Declined'), findsNothing);
   });
 
   testWidgets('without a browser it tells how to use a computer', (
@@ -91,7 +91,7 @@ void main() {
     world.oauth
       ..bare = true
       ..wait = agreed.future;
-    await screen.tap('Sign in with Google');
+    await screen.tap('Google');
     await tester.pump(const Duration(minutes: 10));
     expect(find.textContaining('scripts/sign_in_phone.sh'), findsOneWidget);
     agreed.complete();
@@ -109,7 +109,7 @@ void main() {
     world.oauth
       ..bare = true
       ..wait = agreed.future;
-    await screen.tap('Sign in with Google');
+    await screen.tap('Google');
     await screen.tap('Close');
     expect(find.textContaining('scripts/sign_in_phone.sh'), findsNothing);
     expect(find.byType(WelcomePage), findsOneWidget);
@@ -122,17 +122,14 @@ void main() {
     world.app = (id: '', secret: '');
     final screen = Screen(tester, world);
     await screen.start(signedIn: false);
-    await screen.type('Client ID', 'mine');
-    await screen.reach('Sign in with Google');
-    expect(
-      find.text('Both the client ID and the secret are needed.'),
-      findsOneWidget,
-    );
+    await screen.type('ID', 'mine');
+    await screen.reach('Google');
+    expect(find.text('Empty'), findsOneWidget);
     expect(find.byType(WelcomePage), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
-    await screen.type('Client secret', ' shh ');
-    await screen.reach('Sign in with Google');
+    await screen.type('Secret', ' shh ');
+    await screen.reach('Google');
     expect(world.oauth.apps, [(id: 'mine', secret: 'shh')]);
     expect(find.byType(HomePage), findsOneWidget);
   });

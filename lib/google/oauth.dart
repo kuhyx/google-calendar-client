@@ -155,7 +155,7 @@ class OAuth {
       if (!await open(consent)) {
         final email = await phone?.pick(hint);
         if (email != null) return '$_phones$email';
-        if (!led) throw const ApiException('No browser could be opened.');
+        if (!led) throw const ApiException('Browserless');
         elsewhere?.call();
       }
       final (kind, value) = await answered;
@@ -170,9 +170,7 @@ class OAuth {
       });
       final granted = '${answer['scope']}'.split(' ');
       if (!scopes.every(granted.contains)) {
-        throw const ApiException(
-          'The app needs every box on the Google page ticked. Try again.',
-        );
+        throw const ApiException('Unticked');
       }
       return answer['refresh_token'] as String;
     } finally {
@@ -226,12 +224,12 @@ class OAuth {
           );
         await request.response.close();
         if (code != null) return (kind, code);
-        if (ours) throw const ApiException('Google did not get your consent.');
+        if (ours) throw const ApiException('Declined');
       }
     } on TimeoutException {
       // Told below, like a server that was closed.
     }
-    throw const ApiException('The sign-in took too long. Try again.');
+    throw const ApiException('Timeout');
   }
 
   Future<Json> _token(Map<String, String> fields) async {
@@ -239,7 +237,7 @@ class OAuth {
     final answer = await sendRequest(client, request);
     if (answer.statusCode >= 500) {
       throw ApiException(
-        'Google answered with error ${answer.statusCode}.',
+        'Error ${answer.statusCode}',
         status: answer.statusCode,
       );
     }
@@ -247,8 +245,7 @@ class OAuth {
     if (answer.statusCode == 200) return json;
     if (json['error'] == 'invalid_grant') throw const SignInNeeded();
     throw ApiException(
-      'Google refused the sign-in: '
-      '${json['error_description'] ?? json['error']}',
+      'Refused: ${json['error_description'] ?? json['error']}',
       status: answer.statusCode,
     );
   }

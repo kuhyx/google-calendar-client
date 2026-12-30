@@ -60,7 +60,7 @@ class FastOAuth extends OAuth {
     final who = email;
     await wait;
     if (who == null) {
-      throw const ApiException('Google did not get your consent.');
+      throw const ApiException('Declined');
     }
     return 'refresh-$who';
   }
@@ -81,7 +81,7 @@ class FakePhone implements PhoneAccounts {
 
   @override
   Future<String> token(String email, {required bool fresh}) async {
-    if (offline) throw const ApiException('Google cannot be reached.');
+    if (offline) throw const ApiException('Unreachable');
     return '$email/${fresh ? ++_tokens : _tokens}';
   }
 }

@@ -23,7 +23,7 @@ void main() {
     final screen = Screen(tester, world);
     await screen.start(width: width);
     if (title == null) {
-      await screen.tap('New event');
+      await screen.tap('New');
     } else {
       await screen.tap(screen.box(title).first);
       await screen.tap('Edit');
@@ -73,7 +73,7 @@ void main() {
     await screen.type('Text', 'Bring cake');
     await screen.reach('Tomato');
     await screen.tap('Save');
-    await screen.tap('Tell them');
+    await screen.tap('Notify');
     expect(find.text('Added'), findsOneWidget);
     expect(only(), containsPair('summary', 'Dinner'));
     expect(only(), containsPair('location', 'Bar'));
@@ -90,7 +90,7 @@ void main() {
 
   testWidgets('a whole day has no hours', (tester) async {
     final screen = await open(tester);
-    await screen.tap('All day');
+    await screen.tap('All-day');
     expect(find.text('13:00'), findsNothing);
     expect(find.text('Wed 23 Dec 2026'), findsNWidgets(2));
     await screen.tap(find.text('Wed 23 Dec 2026').last);
@@ -102,7 +102,7 @@ void main() {
     await screen.tap(find.text('Wed 30 Dec 2026'));
     await date(screen, '12/27/2026');
     await screen.tap('Save');
-    expect(find.text('It ends before it starts.'), findsOneWidget);
+    expect(find.textContaining('Ends: '), findsOneWidget);
     await screen.tap(find.text('Sun 27 Dec 2026'));
     await date(screen, '12/29/2026');
     await screen.tap('Save');
@@ -130,17 +130,17 @@ void main() {
         end: DateTime(2026, 12, 21, 8),
       );
     var screen = await open(tester, 'fair');
-    await screen.tap('All day');
+    await screen.tap('All-day');
     expect(find.text('09:00'), findsOneWidget);
     expect(find.text('Thu 24 Dec 2026'), findsOneWidget);
     expect(find.text('10:00'), findsOneWidget);
     // Back again it is what it was, so there is nothing to save.
-    await screen.tap('All day');
+    await screen.tap('All-day');
     await screen.tap('Save');
     expect(find.text('Changed'), findsNothing);
 
     screen = await open(tester, 'bell');
-    await screen.tap('All day');
+    await screen.tap('All-day');
     await screen.tap('Save');
     expect(world.at('bell', home)!['end'], containsPair('date', '2026-12-22'));
   });
@@ -178,13 +178,13 @@ void main() {
     final screen = await open(tester, 'lunch');
     await screen.type('Guests', 'ann@x.pl, bob');
     await screen.tap('Save');
-    expect(find.text('bob is no address.'), findsOneWidget);
+    expect(find.text('Invalid: bob'), findsOneWidget);
     await screen.type('Guests', 'ann@x.pl, bob@x.pl');
     await screen.tap('Save');
     await screen.tap('Cancel');
     expect(find.byType(EditPage), findsOneWidget);
     await screen.tap('Save');
-    await screen.tap('Do not tell');
+    await screen.tap('Silent');
     // What Ann said is not forgotten.
     expect(world.at('lunch')!['attendees'], [
       {'email': 'ann@x.pl', 'responseStatus': 'accepted'},
@@ -208,13 +208,13 @@ void main() {
     for (final width in [400.0, 1280.0]) {
       final screen = Screen(tester, world);
       await screen.start(width: width);
-      await screen.tap('New event');
+      await screen.tap('New');
       await screen.press(LogicalKeyboardKey.escape);
       expect(find.byType(EditPage), findsNothing);
-      await screen.tap('New event');
+      await screen.tap('New');
       await screen.type('Title', 'x');
       await screen.press(LogicalKeyboardKey.escape);
-      expect(find.text('Discard your changes?'), findsOneWidget);
+      expect(find.text('Discard?'), findsOneWidget);
       await screen.tap('Discard');
       expect(find.byType(EditPage), findsNothing);
       await screen.tap(screen.box('lunch'));
@@ -228,17 +228,17 @@ void main() {
     final screen = await open(tester);
     await screen.type('Title', 'x');
     await screen.back();
-    expect(find.text('Discard your changes?'), findsOneWidget);
+    expect(find.text('Discard?'), findsOneWidget);
     await screen.tap('Cancel');
     expect(find.byType(EditPage), findsOneWidget);
     await screen.tap('Close');
     await screen.tap('Discard');
     expect(find.byType(EditPage), findsNothing);
-    await screen.tap('New event');
+    await screen.tap('New');
     await screen.back();
     expect(find.byType(EditPage), findsNothing);
     // Nor does a picker that is closed change anything.
-    await screen.tap('New event');
+    await screen.tap('New');
     await screen.tap('13:00');
     await screen.tap('Cancel');
     await screen.tap(find.text('Wed 23 Dec 2026').first);
@@ -251,10 +251,10 @@ void main() {
     final screen = await open(tester);
     await screen.type('Title', 'gym');
     await screen.choose('Repeat', 'Every week on Wed');
-    await screen.reach('Less often');
-    await screen.reach('Less often');
+    await screen.reach('More');
+    await screen.reach('More');
     expect(find.text('Every 3 weeks'), findsOneWidget);
-    await screen.tap('More often');
+    await screen.tap('Fewer');
     await screen.reach('Fri');
     await screen.reach('Wed');
     // The last day cannot go.
@@ -264,14 +264,14 @@ void main() {
       findsWidgets,
     );
     await screen.reach('Wed');
-    await screen.reach('No end');
+    await screen.reach('Forever');
     await screen.tap('Cancel');
-    await screen.reach('No end');
+    await screen.reach('Forever');
     await date(screen, '01/31/2027');
     expect(find.text('Until Sun 31 Jan 2027'), findsOneWidget);
-    await screen.reach(find.byTooltip('No end'));
-    expect(find.text('No end'), findsOneWidget);
-    await screen.reach('No end');
+    await screen.reach(find.byTooltip('Forever'));
+    expect(find.text('Forever'), findsOneWidget);
+    await screen.reach('Forever');
     await date(screen, '01/31/2027');
     await screen.tap('Save');
     // The end of that day here, as Google wants it: in UTC.
@@ -302,33 +302,30 @@ void main() {
     );
     var screen = await open(tester, 'gym');
     expect(find.text('5 times'), findsOneWidget);
-    expect(
-      find.text('A repeating event stays in its calendar.'),
-      findsOneWidget,
-    );
+    expect(find.text('Locked'), findsOneWidget);
     await screen.type('Title', 'run');
     await screen.tap('Save');
     await screen.press(LogicalKeyboardKey.escape);
     expect(find.byType(EditPage), findsOneWidget);
     await screen.tap('Save');
-    await screen.tap('Only this day');
+    await screen.tap('This');
     expect(screen.box('run'), findsOneWidget);
     expect(screen.box('gym'), findsNWidgets(4));
 
     screen = await open(tester, 'gym');
-    await screen.reach('Less often');
+    await screen.reach('More');
     await screen.tap('Save');
-    expect(find.text('Only this day'), findsNothing);
-    await screen.tap('All days');
+    expect(find.text('This'), findsNothing);
+    await screen.tap('All');
     expect(world.at('gym')!['recurrence'], [
       'RRULE:FREQ=DAILY;COUNT=5;INTERVAL=2',
       'EXDATE:20261223T060000Z',
     ]);
 
     screen = await open(tester, 'gym');
-    await screen.choose('Repeat', 'Does not repeat');
+    await screen.choose('Repeat', 'Never');
     await screen.tap('Save');
-    await screen.tap('All days');
+    await screen.tap('All');
     expect(world.at('gym')!['recurrence'], anyOf(isNull, isEmpty));
   });
 }

@@ -138,13 +138,13 @@ void main() {
     final heading = tester.getRect(find.text('Kept in this browser'));
     final panel = tester.getRect(find.byType(SidePanel));
     expect(heading.top - panel.top, greaterThan(12));
-    expect(find.text('Add account'), findsNothing);
-    expect(find.text('Read again'), findsNothing);
+    expect(find.text('Add'), findsNothing);
+    expect(find.text('Sync'), findsNothing);
     expect(find.byIcon(Icons.logout), findsNothing);
     await tester.tapAt(const Offset(600, 5));
     await tester.pumpAndSettle();
     expect(find.byType(SidePanel), findsNothing);
-    await tester.tap(find.byTooltip('New event'));
+    await tester.tap(find.byTooltip('New'));
     await tester.pumpAndSettle();
     expect(find.text('Place'), findsOneWidget);
     expect(find.text('Guests'), findsNothing);

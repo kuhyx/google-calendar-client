@@ -132,7 +132,7 @@ void main() {
     await screen.press(LogicalKeyboardKey.keyR);
     expect(screen.box('new'), findsOneWidget);
     await screen.press(LogicalKeyboardKey.keyC);
-    expect(find.text('New event'), findsOneWidget);
+    expect(find.text('New'), findsOneWidget);
     expect(find.text('13:00'), findsOneWidget);
     await screen.tap('Close');
 
@@ -254,13 +254,13 @@ void main() {
     await screen.start();
     await screen.tap('View');
     await screen.tap('Schedule');
-    expect(find.text('Nothing planned'), findsOneWidget);
+    expect(find.text('Free'), findsOneWidget);
     expect(find.text('December 2026'), findsOneWidget);
     expect(find.text('January 2027'), findsOneWidget);
     expect(find.textContaining('12:00 – 13:00'), findsOneWidget);
-    expect(find.textContaining('All day'), findsOneWidget);
-    expect(find.textContaining('Day 2 of 2'), findsOneWidget);
-    expect(find.text('Nothing more until Fri 24 Dec 2027'), findsOneWidget);
+    expect(find.textContaining('All-day'), findsOneWidget);
+    expect(find.textContaining('Day 2/2'), findsOneWidget);
+    expect(find.text('Until Fri 24 Dec 2027'), findsOneWidget);
     await screen.tap('lunch');
     expect(find.text('Thu 24 Dec 2026, 12:00 – 13:00'), findsOneWidget);
     await screen.tap('Close');
@@ -296,7 +296,7 @@ void main() {
     expect(find.text('08:30'), findsOneWidget);
     expect(find.text('09:30'), findsOneWidget);
     await screen.tap('Close');
-    await screen.tap('New event');
+    await screen.tap('New');
     expect(find.text('13:00'), findsOneWidget);
   });
 
@@ -308,10 +308,7 @@ void main() {
     }
     final screen = Screen(tester, world);
     await screen.start();
-    await screen.tap('New event');
-    expect(
-      find.text('You have no calendar that you may write to.'),
-      findsOneWidget,
-    );
+    await screen.tap('New');
+    expect(find.text('Read-only'), findsOneWidget);
   });
 }

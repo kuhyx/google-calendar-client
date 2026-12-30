@@ -28,7 +28,7 @@ void main() {
       isA<ApiException>().having(
         (error) => error.message,
         'message',
-        'Sign-ins cannot be kept on this device: $words',
+        'Keyring: $words',
       ),
     );
     await expectLater(

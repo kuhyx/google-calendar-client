@@ -101,7 +101,7 @@ void main() {
     expect(day.repeats, isTrue);
     expect(day.hasGuests, isTrue);
     expect(day.declined, isFalse);
-    expect(timed(9, 0, 30).title, '(No title)');
+    expect(timed(9, 0, 30).title, 'Untitled');
   });
 
   test(

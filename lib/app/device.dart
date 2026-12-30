@@ -28,10 +28,7 @@ class SecureStore implements TextStore {
     try {
       return await work();
     } on PlatformException catch (error) {
-      throw ApiException(
-        'Sign-ins cannot be kept on this device: '
-        '${error.message ?? error.code}',
-      );
+      throw ApiException('Keyring: ${error.message ?? error.code}');
     }
   }
 

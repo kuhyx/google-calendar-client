@@ -24,24 +24,21 @@ void main() {
     final screen = Screen(tester, world);
     await screen.start(width: 1200);
     await screen.tap('Calendars');
-    expect(find.text('Read Wed 23 Dec 2026, 12:00'), findsOneWidget);
+    expect(find.text('Wed 23 Dec 2026, 12:00'), findsOneWidget);
     world.oauth.email = 'job@x.pl';
-    await screen.tap('Add account');
+    await screen.tap('Add');
     expect(find.text('job@x.pl'), findsNWidgets(2));
 
-    await screen.tap('Sign out of job@x.pl');
-    expect(
-      find.text('Its calendars go from this device. Google keeps them.'),
-      findsOneWidget,
-    );
+    await screen.tap('Logout');
+    expect(find.text('Logout?'), findsOneWidget);
     await screen.tap('Cancel');
     expect(find.text('job@x.pl'), findsNWidgets(2));
-    await screen.tap('Sign out of job@x.pl');
-    await screen.tap('Sign out');
+    await screen.tap('Logout');
+    await screen.tap('Logout');
     expect(find.text('job@x.pl'), findsNothing);
     expect(world.google.revoked, {'refresh-job@x.pl'});
-    await screen.tap('Sign out of $me');
-    await screen.tap('Sign out');
+    await screen.tap('Logout');
+    await screen.tap('Logout');
     expect(find.byType(WelcomePage), findsOneWidget);
   });
 
@@ -50,31 +47,28 @@ void main() {
     final screen = Screen(tester, world);
     await screen.start(width: 1200);
     await screen.tap('Calendars');
-    expect(find.text('Never read'), findsOneWidget);
+    expect(find.text('Never'), findsOneWidget);
     expect(find.textContaining('Offline'), findsOneWidget);
     world.google.offline = false;
-    await screen.tap('Read again');
+    await screen.tap('Sync');
     expect(find.textContaining('Offline'), findsNothing);
     await screen.back();
     world
       ..google.offline = true
       ..event('new', 23, 9);
-    for (final (title, words) in [
-      ('a', '1 change waits to be sent'),
-      ('b', '2 changes wait to be sent'),
-    ]) {
-      await screen.tap('New event');
+    for (final (title, words) in [('a', '↑1'), ('b', '↑2')]) {
+      await screen.tap('New');
       await screen.type('Title', title);
       await screen.tap('Save');
       expect(screen.box(title), findsOneWidget);
       expect(
-        find.text('Offline · as of Wed 23 Dec 2026, 12:00 · $words'),
+        find.text('Offline · Wed 23 Dec 2026, 12:00 · $words'),
         findsOneWidget,
       );
     }
     await screen.tap('Calendars');
-    await screen.tap('Sign out of $me');
-    expect(find.textContaining('2 of your changes'), findsOneWidget);
+    await screen.tap('Logout');
+    expect(find.textContaining('2 unsent'), findsOneWidget);
     await screen.tap('Cancel');
     // Back in the network they are sent.
     world.google.offline = false;

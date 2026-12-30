@@ -8,7 +8,7 @@ import 'package:trip_map/trip_map.dart';
 bool get _phone => defaultTargetPlatform == TargetPlatform.android;
 
 /// What [openTrip] does, for a button.
-String get openTripLabel => _phone ? 'Open in Transit' : 'Open the trip';
+String get openTripLabel => _phone ? 'Transit' : 'Trip';
 
 /// Opens [route] in Transit, or on a web page where that is missing.
 Future<void> openTrip(
@@ -18,7 +18,7 @@ Future<void> openTrip(
 ) async {
   if (_phone && await openLink(route.link)) return;
   if (await openLink(route.webLink) || !context.mounted) return;
-  showError(context, 'Nothing here can open ${route.webLink}');
+  showError(context, 'Failed: ${route.webLink}');
 }
 
 /// The map of trips that follow each other.
@@ -60,7 +60,7 @@ class TripView extends StatelessWidget {
             AppTap(label: openTripLabel, onTap: open, child: TripsMap([route])),
             if (onRemove != null)
               IconButton.filled(
-                tooltip: 'Remove the trip',
+                tooltip: 'Remove',
                 icon: const Icon(Icons.close),
                 onPressed: onRemove,
               ),

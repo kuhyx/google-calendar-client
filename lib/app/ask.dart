@@ -15,19 +15,21 @@ Future<Scope?> askScope(
 }) => showDialog<Scope>(
   context: context,
   builder: (context) => AlertDialog(
-    title: Text('$verb a repeating event'),
+    icon: const Icon(Icons.repeat),
+    title: Text(verb),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final (scope, words) in const [
-          (Scope.one, 'Only this day'),
-          (Scope.following, 'This day and all after it'),
-          (Scope.all, 'All days'),
+        for (final (scope, icon, word) in const [
+          (Scope.one, Icons.looks_one_outlined, 'This'),
+          (Scope.following, Icons.keyboard_double_arrow_right, 'Following'),
+          (Scope.all, Icons.all_inclusive, 'All'),
         ])
           if ((one || scope != Scope.one) &&
               (following || scope != Scope.following))
             ListTile(
-              title: Text(words),
+              leading: Icon(icon),
+              title: Text(word),
               onTap: () => Navigator.of(context).pop(scope),
             ),
       ],
@@ -40,8 +42,8 @@ Future<Scope?> askScope(
 Future<bool?> askGuests(BuildContext context) => showDialog<bool>(
   context: context,
   builder: (context) => AlertDialog(
-    title: const Text('Tell the guests?'),
-    content: const Text('Google can send them an email about this.'),
+    icon: const Icon(Icons.mail_outline),
+    title: const Text('Guests?'),
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
@@ -49,11 +51,11 @@ Future<bool?> askGuests(BuildContext context) => showDialog<bool>(
       ),
       TextButton(
         onPressed: () => Navigator.of(context).pop(false),
-        child: const Text('Do not tell'),
+        child: const Text('Silent'),
       ),
       TextButton(
         onPressed: () => Navigator.of(context).pop(true),
-        child: const Text('Tell them'),
+        child: const Text('Notify'),
       ),
     ],
   ),
