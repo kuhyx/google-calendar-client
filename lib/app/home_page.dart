@@ -302,21 +302,14 @@ class _HomePageState extends State<HomePage> {
           onSelectionChanged: (views) => _show(views.single, _day),
         )
       else
-        PopupMenuButton<CalendarView>(
+        AppMenuField<CalendarView>.small(
           tooltip: 'View',
           initialValue: _view,
-          onSelected: (view) => _show(view, _day),
-          itemBuilder: (_) => [
+          items: [
             for (final view in CalendarView.values)
-              PopupMenuItem(value: view, child: Text(view.label)),
+              DropdownMenuItem(value: view, child: Text(view.label)),
           ],
-          // As tall as every button: the whole of it opens the menu.
-          child: SizedBox(
-            height: kMinInteractiveDimension,
-            child: Row(
-              children: [Text(_view.label), const Icon(Icons.arrow_drop_down)],
-            ),
-          ),
+          onChanged: (view) => _show(view!, _day),
         ),
       const SizedBox(width: AppSpacing.md),
     ],
