@@ -101,7 +101,7 @@ void main() {
     );
 
     await screen.choose('Calendar', 'Home');
-    await screen.tap('Add');
+    await screen.tap('Add 2');
     expect(find.byType(AddAllPage), findsNothing);
     expect(find.text('Added 2'), findsOneWidget);
     expect(kept(), isEmpty);
@@ -133,7 +133,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    await screen.tap('Add');
+    await screen.tap('Add 2');
     expect(kept().last['recurrence'], [
       'RRULE:FREQ=WEEKLY;UNTIL=20270930T215959Z',
     ]);
@@ -143,7 +143,7 @@ void main() {
     final screen = Screen(tester, world);
     await screen.start();
     await hand(tester, [walk, drive]);
-    await screen.tap('Close');
+    await screen.back();
     expect(find.byType(AddAllPage), findsNothing);
     expect(kept(), isEmpty);
     expect(kept(home), isEmpty);

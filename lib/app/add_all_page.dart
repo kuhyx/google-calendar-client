@@ -58,14 +58,13 @@ class _AddAllPageState extends State<AddAllPage> {
   ));
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: const CloseButton(),
-      title: Text('Add $_count'),
-      actions: [
-        FilledButton(onPressed: _add, child: const Text('Add')),
-        const SizedBox(width: AppSpacing.md),
-      ],
+  Widget build(BuildContext context) => AppPage(
+    name: 'Add $_count',
+    bottomNavigationBar: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: FilledButton(onPressed: _add, child: Text('Add $_count')),
+      ),
     ),
     body: ListView(
       padding: const EdgeInsets.all(AppSpacing.md),

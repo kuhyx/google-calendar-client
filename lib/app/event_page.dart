@@ -111,31 +111,31 @@ class EventPage extends StatelessWidget {
     final place = link == null
         ? const SizedBox.shrink()
         : PlaceMap(link, onTap: () => _open(context, _place));
-    return Scaffold(
-      appBar: AppBar(
-        leading: const CloseButton(),
-        actions: [
-          if (event.json['htmlLink'] case final String link)
-            IconButton(
-              tooltip: 'Browser',
-              icon: const Icon(Icons.open_in_new),
-              onPressed: () => _open(context, Uri.parse(link)),
-            ),
-          if (calendar.writable) ...[
-            IconButton(
-              tooltip: 'Delete',
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => _delete(context),
-            ),
-            IconButton(
-              tooltip: 'Edit',
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => _edit(context),
-            ),
-          ],
-        ],
-      ),
+    final actions = [
+      if (event.json['htmlLink'] case final String link)
+        IconButton(
+          tooltip: 'Browser',
+          icon: const Icon(Icons.open_in_new),
+          onPressed: () => _open(context, Uri.parse(link)),
+        ),
+      if (calendar.writable) ...[
+        IconButton(
+          tooltip: 'Delete',
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () => _delete(context),
+        ),
+        IconButton(
+          tooltip: 'Edit',
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: () => _edit(context),
+        ),
+      ],
+    ];
+    return AppPage(
+      name: 'Event',
+      actions: actions,
       body: ListView(
+        padding: actions.isEmpty ? null : AppPage.room,
         children: [
           ListTile(
             leading: Icon(Icons.circle, color: colorOf(repository, event)),

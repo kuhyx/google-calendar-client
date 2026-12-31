@@ -237,14 +237,22 @@ class _EditPageState extends State<EditPage> {
       },
       child: FocusScope(
         autofocus: true,
-        child: Scaffold(
-          appBar: AppBar(
-            leading: CloseButton(onPressed: _close),
-            title: Text(widget.event == null ? 'New' : 'Edit'),
-            actions: [
-              FilledButton(onPressed: _save, child: const Text('Save')),
-              const SizedBox(width: AppSpacing.md),
-            ],
+        child: AppPage(
+          name: widget.event == null ? 'New' : 'Edit',
+          // Above the keyboard, which the bottom bar's place does not do.
+          bottomNavigationBar: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: FilledButton(
+                  onPressed: _save,
+                  child: const Text('Save'),
+                ),
+              ),
+            ),
           ),
           body: ListView(
             padding: const EdgeInsets.all(AppSpacing.md),

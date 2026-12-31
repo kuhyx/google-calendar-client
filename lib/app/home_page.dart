@@ -218,9 +218,10 @@ class _HomePageState extends State<HomePage> {
         bindings: _keys(),
         child: Focus(
           autofocus: true,
-          child: Scaffold(
-            appBar: _bar(context, wide: wide),
-            body: SafeArea(child: body),
+          child: AppPage(
+            name: 'Calendar',
+            body: body,
+            bottomNavigationBar: _controls(context, wide: wide),
             floatingActionButton: FloatingActionButton(
               tooltip: 'New',
               onPressed: _newHere,
@@ -259,58 +260,68 @@ class _HomePageState extends State<HomePage> {
     ),
   );
 
-  AppBar _bar(BuildContext context, {required bool wide}) => AppBar(
-    leading: IconButton(
-      tooltip: 'Calendars',
-      icon: const Icon(Icons.menu),
-      onPressed: _calendars,
-    ),
-    titleSpacing: wide ? null : 0,
-    title: TextButton(
-      onPressed: _pickDay,
-      child: Text(DateFormat(wide ? 'MMMM y' : 'MMM y').format(_day)),
-    ),
-    centerTitle: false,
-    actions: [
-      if (wide) ...[
-        IconButton(
-          tooltip: 'Back',
-          icon: const Icon(Icons.chevron_left),
-          onPressed: () => _step(-1),
-        ),
-        IconButton(
-          tooltip: 'Forward',
-          icon: const Icon(Icons.chevron_right),
-          onPressed: () => _step(1),
-        ),
-      ],
-      IconButton(
-        tooltip: 'Today',
-        icon: const Icon(Icons.today),
-        onPressed: _today,
+  // Under the days: the grid never scrolls, so nothing may lie over it.
+  Widget _controls(BuildContext context, {required bool wide}) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Calendars',
+            icon: const Icon(Icons.menu),
+            onPressed: _calendars,
+          ),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              // As high as the button: a bottom bar may be any height.
+              heightFactor: 1,
+              child: TextButton(
+                onPressed: _pickDay,
+                child: Text(DateFormat(wide ? 'MMMM y' : 'MMM y').format(_day)),
+              ),
+            ),
+          ),
+          if (wide) ...[
+            IconButton(
+              tooltip: 'Back',
+              icon: const Icon(Icons.chevron_left),
+              onPressed: () => _step(-1),
+            ),
+            IconButton(
+              tooltip: 'Forward',
+              icon: const Icon(Icons.chevron_right),
+              onPressed: () => _step(1),
+            ),
+          ],
+          IconButton(
+            tooltip: 'Today',
+            icon: const Icon(Icons.today),
+            onPressed: _today,
+          ),
+          if (wide)
+            SegmentedButton<CalendarView>(
+              showSelectedIcon: false,
+              segments: [
+                for (final view in CalendarView.values)
+                  ButtonSegment(value: view, label: Text(view.label)),
+              ],
+              selected: {_view},
+              onSelectionChanged: (views) => _show(views.single, _day),
+            )
+          else
+            AppMenuField<CalendarView>(
+              tooltip: 'View',
+              initialValue: _view,
+              items: [
+                for (final view in CalendarView.values)
+                  DropdownMenuItem(value: view, child: Text(view.label)),
+              ],
+              onChanged: (view) => _show(view!, _day),
+            ),
+        ],
       ),
-      if (wide)
-        SegmentedButton<CalendarView>(
-          showSelectedIcon: false,
-          segments: [
-            for (final view in CalendarView.values)
-              ButtonSegment(value: view, label: Text(view.label)),
-          ],
-          selected: {_view},
-          onSelectionChanged: (views) => _show(views.single, _day),
-        )
-      else
-        AppMenuField<CalendarView>(
-          tooltip: 'View',
-          initialValue: _view,
-          items: [
-            for (final view in CalendarView.values)
-              DropdownMenuItem(value: view, child: Text(view.label)),
-          ],
-          onChanged: (view) => _show(view!, _day),
-        ),
-      const SizedBox(width: AppSpacing.md),
-    ],
+    ),
   );
 
   Widget _days() => _view == CalendarView.schedule

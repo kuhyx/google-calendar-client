@@ -107,7 +107,7 @@ void main() {
     ]) {
       await screen.tap(screen.box(title).first);
       expect(find.text(words), findsOneWidget);
-      await screen.tap('Close');
+      await screen.back();
     }
   });
 

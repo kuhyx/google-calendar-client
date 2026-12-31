@@ -231,7 +231,7 @@ void main() {
     expect(find.text('Discard?'), findsOneWidget);
     await screen.tap('Cancel');
     expect(find.byType(EditPage), findsOneWidget);
-    await screen.tap('Close');
+    await screen.back();
     await screen.tap('Discard');
     expect(find.byType(EditPage), findsNothing);
     await screen.tap('New');
@@ -243,7 +243,7 @@ void main() {
     await screen.tap('Cancel');
     await screen.tap(find.text('Wed 23 Dec 2026').first);
     await screen.tap('Cancel');
-    await screen.tap('Close');
+    await screen.back();
     expect(find.byType(EditPage), findsNothing);
   });
 

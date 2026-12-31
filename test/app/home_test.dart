@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_calendar_client/app/edit_page.dart';
 import 'package:google_calendar_client/app/look.dart';
 import 'package:google_calendar_client/app/month_view.dart';
 import 'package:google_calendar_client/app/schedule_view.dart';
@@ -62,7 +63,7 @@ void main() {
     await screen.tap('Day');
     await screen.tap(screen.box('lunch'));
     expect(find.text('Wed 23 Dec 2026, 12:00 – 13:00'), findsOneWidget);
-    await screen.tap('Close');
+    await screen.back();
     expect(find.byKey(const Key('now')), findsOneWidget);
     expect(
       tester
@@ -132,16 +133,16 @@ void main() {
     await screen.press(LogicalKeyboardKey.keyR);
     expect(screen.box('new'), findsOneWidget);
     await screen.press(LogicalKeyboardKey.keyC);
-    expect(find.text('New'), findsOneWidget);
+    expect(find.byType(EditPage), findsOneWidget);
     expect(find.text('13:00'), findsOneWidget);
-    await screen.tap('Close');
+    await screen.back();
 
     await screen.tap('Forward');
     expect(find.text('January 2027'), findsOneWidget);
     // The hour of now, on the day that is shown.
     await screen.press(LogicalKeyboardKey.keyC);
     expect(find.text('Fri 1 Jan 2027'), findsNWidgets(2));
-    await screen.tap('Close');
+    await screen.back();
     await screen.tap('Back');
     await screen.tap('Week');
     expect(tester.widget<TimeGrid>(find.byType(TimeGrid)).days, 7);
@@ -263,7 +264,7 @@ void main() {
     expect(find.text('Until Fri 24 Dec 2027'), findsOneWidget);
     await screen.tap('lunch');
     expect(find.text('Thu 24 Dec 2026, 12:00 – 13:00'), findsOneWidget);
-    await screen.tap('Close');
+    await screen.back();
     await screen.tap('24');
     expect(find.byType(TimeGrid), findsOneWidget);
     await screen.back();
@@ -295,7 +296,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('08:30'), findsOneWidget);
     expect(find.text('09:30'), findsOneWidget);
-    await screen.tap('Close');
+    await screen.back();
     await screen.tap('New');
     expect(find.text('13:00'), findsOneWidget);
   });
