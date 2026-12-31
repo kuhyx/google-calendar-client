@@ -277,11 +277,11 @@ class _EditPageState extends State<EditPage> {
       textCapitalization: TextCapitalization.sentences,
       decoration: const InputDecoration(labelText: 'Title'),
     ),
-    SwitchListTile(
+    CheckboxListTile(
       contentPadding: EdgeInsets.zero,
       title: const Text('All-day'),
       value: _allDay,
-      onChanged: (on) => _wholeDays(on: on),
+      onChanged: (on) => _wholeDays(on: on!),
     ),
     _when('Starts', _start, _start, _startAt),
     // The day after the last one is how a calendar counts, not how one speaks.
