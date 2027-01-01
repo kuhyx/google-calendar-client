@@ -43,7 +43,7 @@ class CalendarField extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: AppSpacing.sm,
               children: [
-                Icon(Icons.circle, size: 12, color: Color(calendar.color)),
+                AppDot(color: Color(calendar.color)),
                 Flexible(
                   child: Text(calendar.name, overflow: TextOverflow.ellipsis),
                 ),

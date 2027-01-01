@@ -120,8 +120,7 @@ void main() {
       },
     });
     expect(chosen, isEmpty);
-    await tester.tap(find.text('Pay ZUS').first);
-    await tester.pumpAndSettle();
+    await screen.open(screen.box('Pay ZUS').first);
     expect(find.text('Tasks'), findsOneWidget);
     expect(find.text('From 11 Jan 2027, until 15 Jan 2027'), findsOneWidget);
   });

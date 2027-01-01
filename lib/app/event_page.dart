@@ -138,7 +138,7 @@ class EventPage extends StatelessWidget {
         padding: actions.isEmpty ? null : AppPage.room,
         children: [
           ListTile(
-            leading: Icon(Icons.circle, color: colorOf(repository, event)),
+            leading: AppDot(color: colorOf(repository, event)),
             title: SelectionArea(
               child: Text(
                 event.title,

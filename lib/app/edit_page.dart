@@ -416,8 +416,17 @@ class _EditPageState extends State<EditPage> {
         IconButton(
           tooltip: name,
           isSelected: id == _color,
-          icon: Icon(Icons.circle, color: Color(color)),
-          selectedIcon: Icon(Icons.check_circle, color: Color(color)),
+          icon: AppPin(color: Color(color), child: const SizedBox()),
+          selectedIcon: AppPin(
+            color: Color(color),
+            // AppPin takes its ink by a rough guess: 2.97:1 on the blue.
+            child: Icon(
+              Icons.check,
+              color: Color(color).computeLuminance() > 0.18
+                  ? AppPalette.onFill
+                  : AppPalette.textOnDark,
+            ),
+          ),
           onPressed: () => setState(() => _color = id),
         ),
     ],

@@ -61,7 +61,7 @@ void main() {
     // A view that was chosen is where one is; back leaves the app.
     await screen.tap('View');
     await screen.tap('Day');
-    await screen.tap(screen.box('lunch'));
+    await screen.open(screen.box('lunch'));
     expect(find.text('Wed 23 Dec 2026, 12:00 – 13:00'), findsOneWidget);
     await screen.back();
     expect(find.byKey(const Key('now')), findsOneWidget);
@@ -196,7 +196,7 @@ void main() {
     expect(screen.box('trip'), findsOneWidget);
     // The night is on both its days.
     expect(screen.box('night'), findsNWidgets(2));
-    expect(find.text('call'), findsOneWidget);
+    expect(find.textContaining('call'), findsOneWidget);
 
     // The line of the time moves by itself.
     final before = tester.getTopLeft(find.byKey(const Key('now'))).dy;
@@ -218,6 +218,25 @@ void main() {
     expect(tester.widget<TimeGrid>(find.byType(TimeGrid)).days, 1);
     await screen.back();
     expect(tester.widget<TimeGrid>(find.byType(TimeGrid)).days, 7);
+  });
+
+  testWidgets('a tap on a crowded day of a week shows that day', (
+    tester,
+  ) async {
+    world
+      ..event('one', 23, 9)
+      ..event('two', 23, 9);
+    final screen = Screen(tester, world);
+    await screen.start();
+    await screen.tap('View');
+    await screen.tap('Week');
+
+    // Below the events, where there is nothing.
+    await tester.tapAt(
+      tester.getBottomLeft(screen.box('one')) + const Offset(4, 60),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<TimeGrid>(find.byType(TimeGrid)).days, 1);
   });
 
   testWidgets('a schedule lists what comes', (tester) async {

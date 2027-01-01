@@ -125,11 +125,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.13.1"
-      resolved-ref: "17945708cdfcb4236eaf66e800f7ff059ab724bb"
+      ref: "design_system-v0.14.5"
+      resolved-ref: aebe4ae3829a2cfacfa71020b307734960181814
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.13.1"
+    version: "0.14.5"
   fake_async:
     dependency: "direct dev"
     description:
@@ -623,11 +623,11 @@ packages:
     dependency: "direct main"
     description:
       path: trip_map
-      ref: "trip_map-v0.1.0"
-      resolved-ref: "76cd59055ae95c24d057328cd5410b7c9a67e311"
+      ref: "trip_map-v0.1.1"
+      resolved-ref: "26dd9e385bba0a13670aa19e53e905a3bd1030ac"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.1.0"
+    version: "0.1.1"
   typed_data:
     dependency: transitive
     description:

@@ -3,6 +3,10 @@ import 'package:google_calendar_client/core/event.dart';
 /// Where an event stands beside those at the same time.
 typedef Lane = ({CalEvent event, int column, int columns});
 
+/// The least length an event is drawn with: at 52 pixels an hour it is then
+/// as high as a target.
+const shortestDrawn = Duration(minutes: 51);
+
 /// Puts [events] of one day into columns so that none covers another.
 List<Lane> lanes(List<CalEvent> events) {
   final sorted = [...events]
@@ -25,7 +29,7 @@ List<Lane> lanes(List<CalEvent> events) {
   for (final event in sorted) {
     if (ends.every((end) => !end.isAfter(event.start))) close();
     // Drawn at least this long, so short events do not cover the next one.
-    final shortest = event.start.add(const Duration(minutes: 20));
+    final shortest = event.start.add(shortestDrawn);
     final end = event.end.isAfter(shortest) ? event.end : shortest;
     var column = ends.indexWhere((end) => !end.isAfter(event.start));
     if (column < 0) {

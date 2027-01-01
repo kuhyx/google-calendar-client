@@ -14,6 +14,14 @@ import 'package:material_ui/material_ui.dart';
 const double _gutter = 52;
 const double _hour = 52;
 
+/// The least side of a target, WCAG 2.5.5.
+const double _target = 44;
+
+/// The column of the hours: wide enough for their names at the phone's text
+/// size.
+double _gutterOf(BuildContext context) =>
+    max(_gutter, MediaQuery.textScalerOf(context).scale(36));
+
 /// Remembers which hours are on the screen while the days change.
 class HoursShown {
   /// How far it is scrolled down.
@@ -92,7 +100,7 @@ class _TimeGridState extends State<TimeGrid> {
     children: [
       Row(
         children: [
-          const SizedBox(width: _gutter),
+          SizedBox(width: _gutterOf(context)),
           for (final day in _days) Expanded(child: _head(context, day)),
         ],
       ),
@@ -106,7 +114,7 @@ class _TimeGridState extends State<TimeGrid> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(width: _gutter, child: _hours(context)),
+                SizedBox(width: _gutterOf(context), child: _hours(context)),
                 for (final day in _days) Expanded(child: _day(context, day)),
               ],
             ),
@@ -147,13 +155,14 @@ class _TimeGridState extends State<TimeGrid> {
       widget.days,
     );
     if (all.isEmpty) return const SizedBox(height: AppSpacing.xs);
-    final height = rowHeight(context);
+    // Whole days are tapped, so a row is as high as a target.
+    final height = max(kMinInteractiveDimension, rowHeight(context));
     final rows = all.map((bar) => bar.row).reduce(max) + 1;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: height * 5.5),
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.only(left: _gutter),
+          padding: EdgeInsets.only(left: _gutterOf(context)),
           child: SizedBox(
             height: rows * height,
             child: LayoutBuilder(
@@ -179,13 +188,14 @@ class _TimeGridState extends State<TimeGrid> {
     );
   }
 
-  Widget _box(CalEvent event, String text, int lines) => EventBox(
-    repository: widget.repository,
-    event: event,
-    text: text,
-    lines: lines,
-    onTap: () => widget.onEvent(event),
-  );
+  Widget _box(CalEvent event, String text, int lines, {bool tappable = true}) =>
+      EventBox(
+        repository: widget.repository,
+        event: event,
+        text: text,
+        lines: lines,
+        onTap: tappable ? () => widget.onEvent(event) : null,
+      );
 
   Widget _hours(BuildContext context) => Stack(
     children: [
@@ -195,7 +205,6 @@ class _TimeGridState extends State<TimeGrid> {
           right: AppSpacing.xs,
           child: Text(
             Times.of(context).hour(hour),
-            textScaler: TextScaler.noScaling,
             style: Theme.of(context).textTheme.labelSmall,
           ),
         ),
@@ -212,47 +221,65 @@ class _TimeGridState extends State<TimeGrid> {
         if (!event.spansDays) event,
     ]);
     final now = widget.repository.now();
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapUp: (tap) {
-        final half = tap.localPosition.dy ~/ (_hour / 2);
-        widget.onNew(DateTime(day.year, day.month, day.day, 0, half * 30));
-      },
-      child: LayoutBuilder(
-        builder: (context, size) => Stack(
-          children: [
-            for (var hour = 1; hour < 24; hour++)
-              Positioned(
-                top: hour * _hour,
-                left: 0,
-                right: 0,
-                child: Divider(height: 1, color: colors.outline),
-              ),
-            for (final (:event, :column, :columns) in placed)
-              _placed(day, next, event, size.maxWidth / columns, column),
-            if (day == dayOf(now))
-              Positioned(
-                top: _y(now) - 1,
-                left: 0,
-                right: 0,
-                child: IgnorePointer(
-                  child: Container(
-                    key: const Key('now'),
-                    height: 2,
-                    color: colors.error,
+    return LayoutBuilder(
+      builder: (context, size) {
+        // Side by side in a week, events can be too narrow to be targets. A
+        // tap on such a day shows it alone, where they are wide enough.
+        bool narrow(int columns) =>
+            widget.days > 1 && size.maxWidth / columns < _target;
+        final crowded = placed.any((lane) => narrow(lane.columns));
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // A shortcut for a pointer. A screen reader and the keyboard add an
+          // event with the New button, which asks for the time.
+          excludeFromSemantics: true,
+          onTapUp: (tap) {
+            if (crowded) return widget.onDay(day);
+            final half = tap.localPosition.dy ~/ (_hour / 2);
+            widget.onNew(DateTime(day.year, day.month, day.day, 0, half * 30));
+          },
+          child: Stack(
+            children: [
+              for (var hour = 1; hour < 24; hour++)
+                Positioned(
+                  top: hour * _hour,
+                  left: 0,
+                  right: 0,
+                  child: Divider(height: 1, color: colors.outline),
+                ),
+              for (final (:event, :column, :columns) in placed)
+                _placed(
+                  day,
+                  next,
+                  event,
+                  size.maxWidth / columns,
+                  column,
+                  narrow: narrow(columns),
+                ),
+              if (day == dayOf(now))
+                Positioned(
+                  top: _y(now) - 1,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: Container(
+                      key: const Key('now'),
+                      height: 2,
+                      color: colors.error,
+                    ),
                   ),
                 ),
+              // The line between this day and the one before.
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: VerticalDivider(width: 1, color: colors.outline),
               ),
-            // The line between this day and the one before.
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              child: VerticalDivider(width: 1, color: colors.outline),
-            ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -261,27 +288,31 @@ class _TimeGridState extends State<TimeGrid> {
     DateTime next,
     CalEvent event,
     double width,
-    int column,
-  ) {
-    final top = event.start.isBefore(day) ? 0.0 : _y(event.start);
+    int column, {
+    required bool narrow,
+  }) {
+    final from = event.start.isBefore(day) ? 0.0 : _y(event.start);
     final bottom = event.end.isBefore(next) ? _y(event.end) : 24 * _hour;
-    final height = max(bottom - top, _hour / 3);
+    final height = max(bottom - from, _target);
+    // A box just before midnight stays whole.
+    final top = min(from, 24 * _hour - height);
+    final box = _box(
+      event,
+      [
+        event.title,
+        Times.of(context).time(event.start),
+        if (event.place.name.isNotEmpty) event.place.name,
+      ].join('\n'),
+      height ~/ 15,
+      tappable: !narrow,
+    );
     return Positioned(
       left: column * width,
       width: width,
       top: top,
       height: height,
-      child: _box(
-        event,
-        height < 30
-            ? event.title
-            : [
-                event.title,
-                Times.of(context).time(event.start),
-                if (event.place.name.isNotEmpty) event.place.name,
-              ].join('\n'),
-        max(1, height ~/ 15),
-      ),
+      // The tap on a narrow box goes through to the day.
+      child: narrow ? IgnorePointer(child: box) : box,
     );
   }
 }

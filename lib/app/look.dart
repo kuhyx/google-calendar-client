@@ -69,7 +69,7 @@ class EventBox extends StatelessWidget {
     required this.repository,
     required this.event,
     required this.text,
-    required this.onTap,
+    this.onTap,
     this.lines = 1,
     super.key,
   });
@@ -86,8 +86,8 @@ class EventBox extends StatelessWidget {
   /// How many lines of [text] fit.
   final int lines;
 
-  /// Opens the event.
-  final VoidCallback onTap;
+  /// Opens the event; null where the box only shows it.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -110,16 +110,22 @@ class EventBox extends StatelessWidget {
         ),
       ),
     );
-    return Semantics(
-      button: true,
-      label: '${event.title}, ${Times.of(context).when(event)}',
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.all(0.5),
-        // A declined event has no fill of its own.
-        child: declined
-            ? AppTap(onTap: onTap, child: words)
-            : AppCard(onTap: onTap, padding: EdgeInsets.zero, child: words),
+    final silent = ExcludeSemantics(child: words);
+    // One node that says the whole time and keeps the tap and the focus.
+    final plain = onTap == null && declined;
+    return MergeSemantics(
+      child: Semantics(
+        button: onTap != null,
+        label: '${event.title}, ${Times.of(context).when(event)}',
+        child: Padding(
+          padding: const EdgeInsets.all(0.5),
+          // A declined event has no fill of its own.
+          child: plain
+              ? silent
+              : declined
+              ? AppTap(onTap: onTap, child: silent)
+              : AppCard(onTap: onTap, padding: EdgeInsets.zero, child: silent),
+        ),
       ),
     );
   }

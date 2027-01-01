@@ -75,7 +75,7 @@ void main() {
     expect(screen.opened, [walk.link]);
 
     await screen.tap('Save');
-    await screen.tap(screen.box('Walk to Szramka'));
+    await screen.open(screen.box('Walk to Szramka'));
     expect(routes(tester).single.link, walk.link);
     expect(find.byType(PlaceMap), findsNothing);
     await screen.reach(
@@ -112,7 +112,7 @@ void main() {
     );
     screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('later'));
+    await screen.open(screen.box('later'));
     expect(routes(tester).single.start, DateTime(2026, 12, 25, 18));
     await screen.tap('Edit');
     expect(routes(tester).single.start, DateTime(2026, 12, 25, 18));
@@ -122,7 +122,7 @@ void main() {
     world.event('Praca', 25, 9, more: {'description': mapsText});
     screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('Praca'));
+    await screen.open(screen.box('Praca'));
     final route = routes(tester).single;
     expect(route.to.name, 'AI Clearing');
     expect(route.start, DateTime(2026, 12, 25, 9));
@@ -148,7 +148,7 @@ void main() {
       );
     screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('Praca'));
+    await screen.open(screen.box('Praca'));
     expect(find.byType(TripMap), findsNothing);
     expect(find.byType(PlaceMap), findsOneWidget);
   });

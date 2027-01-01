@@ -43,23 +43,27 @@ class ScheduleView extends StatelessWidget {
       key: ValueKey(from),
       padding: const EdgeInsets.only(bottom: 88),
       itemCount: days.length + 1,
-      itemBuilder: (context, index) => index == days.length
-          ? Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Text(
-                'Until ${Times.of(context).day(to)}',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelMedium,
+      // A context of its own for each row: one of the list's keeps the colours
+      // of the theme that was there when the row was first built.
+      itemBuilder: (_, index) => Builder(
+        builder: (context) => index == days.length
+            ? Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Text(
+                  'Until ${Times.of(context).day(to)}',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              )
+            : _day(
+                context,
+                days[index].key,
+                days[index].value,
+                newMonth:
+                    index == 0 ||
+                    days[index - 1].key.month != days[index].key.month,
               ),
-            )
-          : _day(
-              context,
-              days[index].key,
-              days[index].value,
-              newMonth:
-                  index == 0 ||
-                  days[index - 1].key.month != days[index].key.month,
-            ),
+      ),
     );
   }
 
@@ -129,7 +133,7 @@ class ScheduleView extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       horizontalTitleGap: AppSpacing.sm,
       minLeadingWidth: 0,
-      leading: Icon(Icons.circle, size: 12, color: colorOf(repository, event)),
+      leading: AppDot(color: colorOf(repository, event)),
       title: Text(
         event.title,
         style: event.declined

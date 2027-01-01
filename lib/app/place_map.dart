@@ -70,7 +70,13 @@ class PlaceMap extends StatelessWidget {
                     height: 44,
                     // The tip of the pin is on the spot.
                     alignment: Alignment.topCenter,
-                    child: Icon(Icons.place, size: 44, color: colors.error),
+                    // The halo keeps the pin apart from whatever the map shows.
+                    child: Icon(
+                      Icons.place,
+                      size: 44,
+                      color: context.statusColors.danger,
+                      shadows: [Shadow(color: colors.surface, blurRadius: 6)],
+                    ),
                   ),
                 ],
               ),

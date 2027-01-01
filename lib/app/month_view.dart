@@ -23,7 +23,6 @@ class MonthView extends StatelessWidget {
   const new({
     required this.repository,
     required this.day,
-    required this.onEvent,
     required this.onDay,
     required this.onNew,
     super.key,
@@ -34,9 +33,6 @@ class MonthView extends StatelessWidget {
 
   /// A day of the month.
   final DateTime day;
-
-  /// Opens an event.
-  final OpenEvent onEvent;
 
   /// Shows a day.
   final OnDay onDay;
@@ -103,6 +99,10 @@ class MonthView extends StatelessWidget {
                   day: addDays(from, i),
                   today: today,
                   faded: addDays(from, i).month != day.month,
+                  events: [
+                    for (final bar in all)
+                      if (i >= bar.first && i <= bar.last) bar.event,
+                  ],
                   more: hidden(i),
                   onDay: onDay,
                   onNew: onNew,
@@ -128,11 +128,16 @@ class MonthView extends StatelessWidget {
                 width: (bar.last - bar.first + 1) * width - 2,
                 top: top + bar.row * height,
                 height: height,
-                child: EventBox(
-                  repository: repository,
-                  event: bar.event,
-                  text: _text(context, bar.event, width),
-                  onTap: () => onEvent(bar.event),
+                // Too low to be a target: a tap goes through to the day,
+                // which lists the events large, and the day says their names.
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: EventBox(
+                      repository: repository,
+                      event: bar.event,
+                      text: _text(context, bar.event, width),
+                    ),
+                  ),
                 ),
               ),
           ],
@@ -153,6 +158,7 @@ class _Cell extends StatelessWidget {
     required this.day,
     required this.today,
     required this.faded,
+    required this.events,
     required this.more,
     required this.onDay,
     required this.onNew,
@@ -161,13 +167,17 @@ class _Cell extends StatelessWidget {
   final DateTime day;
   final DateTime today;
   final bool faded;
+  final List<CalEvent> events;
   final int more;
   final OnDay onDay;
   final OnDay onNew;
 
   @override
   Widget build(BuildContext context) => AppTap(
-    label: Times.of(context).day(day),
+    label: [
+      Times.of(context).day(day),
+      for (final event in events) event.title,
+    ].join(', '),
     onTap: () => onDay(day),
     onLongPress: () => onNew(day),
     child: Column(

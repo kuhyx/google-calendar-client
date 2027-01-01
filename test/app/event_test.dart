@@ -40,7 +40,7 @@ void main() {
     );
     final screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('dinner'));
+    await screen.open(screen.box('dinner'));
     expect(find.text('Wed 23 Dec 2026, 18:00 – 19:00'), findsOneWidget);
     expect(find.text('comes'), findsOneWidget);
     expect(find.text('ann@x.pl · organizer · declined'), findsOneWidget);
@@ -79,7 +79,7 @@ void main() {
     world.event('call', 23, 18, more: {'location': 'https://zoom.us/j/1'});
     final screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('call'));
+    await screen.open(screen.box('call'));
     await screen.tap('https://zoom.us/j/1');
     expect(screen.opened, [Uri.parse('https://zoom.us/j/1')]);
   });
@@ -105,8 +105,10 @@ void main() {
       ('trip', 'Wed 30 Dec 2026, 09:00 – Sat 2 Jan 2027, 17:00'),
       ('bell', 'Wed 23 Dec 2026, 09:00'),
     ]) {
-      await screen.tap(screen.box(title).first);
+      await screen.open(screen.box(title).first);
       expect(find.text(words), findsOneWidget);
+      // Out of the event, then out of its day.
+      await screen.back();
       await screen.back();
     }
   });
@@ -116,7 +118,7 @@ void main() {
     world.event('meeting', 23, 9, calendar: 'job');
     final screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('meeting'));
+    await screen.open(screen.box('meeting'));
     expect(find.text('Job'), findsOneWidget);
     expect(find.text(me), findsOneWidget);
     expect(find.byTooltip('Edit'), findsNothing);
@@ -136,14 +138,14 @@ void main() {
     world.event('talk', 23, 12, more: invited());
     final screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('talk'));
+    await screen.open(screen.box('talk'));
     expect(find.text('Coming?'), findsOneWidget);
     expect(answer(tester), isEmpty);
     await screen.tap('No');
     expect(find.byType(EventPage), findsNothing);
     expect(find.text('Answered'), findsOneWidget);
     expect(said('talk'), 'declined');
-    await screen.tap(screen.box('talk'));
+    await screen.open(screen.box('talk'));
     expect(answer(tester), {'declined'});
     // The same answer again is none.
     await screen.tap('No');
@@ -158,7 +160,7 @@ void main() {
     world.event('lunch', 23, 12);
     final screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('lunch'));
+    await screen.open(screen.box('lunch'));
     expect(find.text('Coming?'), findsNothing);
   });
 
@@ -166,7 +168,7 @@ void main() {
     world.event('gym', 21, 7, recurrence: daily, more: invited());
     final screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('gym').at(1));
+    await screen.open(screen.box('gym').at(1));
     await screen.tap('Yes');
     expect(find.text('Answer'), findsOneWidget);
     expect(find.text('Following'), findsNothing);
@@ -190,7 +192,7 @@ void main() {
       );
     final screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('talk'));
+    await screen.open(screen.box('talk'));
     expect(find.byType(EventPage), findsOneWidget);
     expect(find.text('Coming?'), findsNothing);
     expect(find.text('Yes'), findsNothing);
@@ -206,7 +208,7 @@ void main() {
         .single;
     await screen.repository.show(screen.repository.answerer(event)!, on: false);
     await tester.pumpAndSettle();
-    await screen.tap(screen.box('talk'));
+    await screen.open(screen.box('talk'));
     expect(find.text('Coming?'), findsOneWidget);
     await screen.tap('No');
     expect(find.byType(EventPage), findsNothing);
@@ -220,7 +222,7 @@ void main() {
       world.event('lunch', 23, 12);
       final screen = Screen(tester, world);
       await screen.start();
-      await screen.tap(screen.box('lunch'));
+      await screen.open(screen.box('lunch'));
       await screen.tap('Delete');
       final words = tester.renderObject<RenderParagraph>(find.text('Undo'));
       final bar = tester.widget<Material>(
@@ -242,7 +244,7 @@ void main() {
     world.event('lunch', 23, 12);
     final screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('lunch'));
+    await screen.open(screen.box('lunch'));
     await screen.tap('Delete');
     expect(find.byType(EventPage), findsNothing);
     expect(screen.box('lunch'), findsNothing);
@@ -258,19 +260,21 @@ void main() {
     final screen = Screen(tester, world);
     await screen.start();
     expect(screen.box('gym'), findsNWidgets(5));
-    await screen.tap(screen.box('gym').at(1));
+    await screen.open(screen.box('gym').at(1));
     expect(find.text('Every day, 5 times'), findsOneWidget);
     await screen.tap('Delete');
     await screen.press(LogicalKeyboardKey.escape);
     expect(find.byType(EventPage), findsOneWidget);
     await screen.tap('Delete');
     await screen.tap('This');
+    await screen.back();
     expect(screen.box('gym'), findsNWidgets(4));
-    await screen.tap(screen.box('gym').at(1));
+    await screen.open(screen.box('gym').at(1));
     await screen.tap('Delete');
     await screen.tap('Following');
+    await screen.back();
     expect(screen.box('gym'), findsOneWidget);
-    await screen.tap(screen.box('gym'));
+    await screen.open(screen.box('gym'));
     await screen.tap('Delete');
     await screen.tap('All');
     expect(screen.box('gym'), findsNothing);
@@ -287,13 +291,14 @@ void main() {
       ..event('b', 22, 7, more: guests);
     final screen = Screen(tester, world);
     await screen.start();
-    await screen.tap(screen.box('a'));
+    await screen.open(screen.box('a'));
     await screen.tap('Delete');
     await screen.tap('Cancel');
     expect(find.byType(EventPage), findsOneWidget);
     await screen.tap('Delete');
     await screen.tap('Notify');
-    await screen.tap(screen.box('b'));
+    await screen.back();
+    await screen.open(screen.box('b'));
     await screen.tap('Delete');
     await screen.tap('Silent');
     expect(

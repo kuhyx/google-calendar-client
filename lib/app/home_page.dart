@@ -341,7 +341,6 @@ class _HomePageState extends State<HomePage> {
               ? MonthView(
                   repository: _repository,
                   day: day,
-                  onEvent: _open,
                   onDay: _openDay,
                   onNew: _newOn,
                 )

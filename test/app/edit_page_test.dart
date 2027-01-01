@@ -25,7 +25,7 @@ void main() {
     if (title == null) {
       await screen.tap('New');
     } else {
-      await screen.tap(screen.box(title).first);
+      await screen.open(screen.box(title).first);
       await screen.tap('Edit');
     }
     return screen;
@@ -138,6 +138,9 @@ void main() {
     await screen.tap('All-day');
     await screen.tap('Save');
     expect(find.text('Changed'), findsNothing);
+    // From the day back to the month, which the next start comes up in.
+    await screen.back();
+    await screen.back();
 
     screen = await open(tester, 'bell');
     await screen.tap('All-day');
@@ -217,7 +220,7 @@ void main() {
       expect(find.text('Discard?'), findsOneWidget);
       await screen.tap('Discard');
       expect(find.byType(EditPage), findsNothing);
-      await screen.tap(screen.box('lunch'));
+      await screen.open(screen.box('lunch'));
       expect(find.byType(EventPage), findsOneWidget);
       await screen.press(LogicalKeyboardKey.escape);
       expect(find.byType(EventPage), findsNothing);
@@ -309,6 +312,7 @@ void main() {
     expect(find.byType(EditPage), findsOneWidget);
     await screen.tap('Save');
     await screen.tap('This');
+    await screen.back();
     expect(screen.box('run'), findsOneWidget);
     expect(screen.box('gym'), findsNWidgets(4));
 
@@ -317,6 +321,7 @@ void main() {
     await screen.tap('Save');
     expect(find.text('This'), findsNothing);
     await screen.tap('All');
+    await screen.back();
     expect(world.at('gym')!['recurrence'], [
       'RRULE:FREQ=DAILY;COUNT=5;INTERVAL=2',
       'EXDATE:20261223T060000Z',

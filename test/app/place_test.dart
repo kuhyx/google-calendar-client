@@ -91,7 +91,7 @@ void main() {
       expect(find.textContaining('18:00\nZachodnia 47'), findsOneWidget);
       expect(raw(), findsNothing);
 
-      await screen.tap(screen.box('party'));
+      await screen.open(screen.box('party'));
       expect(find.text('Zachodnia 47'), findsOneWidget);
       expect(raw(), findsNothing);
       expect(map(tester).initialCenter, const LatLng(50.070345, 18.92154));
@@ -116,7 +116,7 @@ void main() {
       world.event('walk', 23, 18, more: {'location': _rough});
       final screen = Screen(tester, world);
       await screen.start();
-      await screen.tap(screen.box('walk'));
+      await screen.open(screen.box('walk'));
       expect(find.text('Map'), findsOneWidget);
       expect(find.byIcon(Icons.place), findsNothing);
       expect(find.byType(CircleLayer), findsOneWidget);
@@ -127,7 +127,7 @@ void main() {
       world.event('lunch', 23, 18, more: {'location': 'Rynek 1'});
       final screen = Screen(tester, world);
       await screen.start();
-      await screen.tap(screen.box('lunch'));
+      await screen.open(screen.box('lunch'));
       expect(find.byType(PlaceMap), findsNothing);
     });
 
@@ -202,7 +202,7 @@ void main() {
       world.event('party', 23, 18, more: {'location': 'Zachodnia 47 $_long'});
       final screen = Screen(tester, world);
       await screen.start();
-      await screen.tap(screen.box('party'));
+      await screen.open(screen.box('party'));
       await screen.tap('Edit');
       expect(raw(), findsNothing);
       expect(find.byType(PlaceMap), findsOneWidget);

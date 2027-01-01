@@ -56,6 +56,19 @@ class Screen {
     return (tester.any(text) ? text : find.byTooltip('$what')).last;
   }
 
+  /// Opens the event whose box [what] finds. A box too small to be a target,
+  /// as in the month, has no tap of its own: a tap there shows the day first,
+  /// where the box is tapped.
+  Future<void> open(Finder what) async {
+    final found = tester.widget<EventBox>(what);
+    if (found.onTap != null) return await tap(what);
+    final title = found.event.title;
+    // Near its start: the middle of a long bar can be the line between days.
+    await tester.tapAt(tester.getRect(what).centerLeft + const Offset(4, 0));
+    await tester.pumpAndSettle();
+    await tap(box(title).first);
+  }
+
   /// Taps [what] after scrolling to it.
   Future<void> reach(Object what) async {
     await tester.ensureVisible(_find(what));
