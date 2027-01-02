@@ -7,6 +7,12 @@ environment:
   sdk: ^3.14.3
 
 dependencies:
+  # Notes on his own use for the activity tracker; off without its switch.
+  app_recorder:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: app_recorder-v0.1.0
+      path: app_recorder
   # The command line.
   args: 2.7.0
   # PKCE challenge of the sign-in.
