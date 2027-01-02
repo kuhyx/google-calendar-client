@@ -106,7 +106,7 @@ class _CalendarAppState extends State<CalendarApp> {
               _repository.use24Hours ??
               MediaQuery.alwaysUse24HourFormatOf(context),
         ),
-        child: child!,
+        child: ClearFocus(child: child!),
       ),
       home: _home(),
     ),
